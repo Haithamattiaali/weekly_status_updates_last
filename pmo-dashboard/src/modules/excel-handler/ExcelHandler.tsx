@@ -12,45 +12,78 @@ const Controls = styled.div<{ $isVisible: boolean }>`
   position: absolute;
   top: 20px;
   right: 20px;
-  z-index: 2;
+  z-index: 100;
   display: ${props => props.$isVisible ? 'flex' : 'none'};
-  gap: 10px;
+  gap: 15px;
   font-family: 'Open Sans', sans-serif;
+  flex-wrap: nowrap;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+    gap: 10px;
+    right: 10px;
+    top: 10px;
+  }
+
+  @media (max-width: 480px) {
+    position: relative;
+    top: 0;
+    right: 0;
+    width: 100%;
+    justify-content: center;
+    padding: 10px;
+  }
 `;
 
 const ControlGroup = styled.div`
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
+  flex-shrink: 0;
 
   &:not(:first-child) {
-    margin-left: 10px;
-    padding-left: 10px;
+    margin-left: 15px;
+    padding-left: 15px;
     border-left: 1px solid rgba(255, 255, 255, 0.2);
   }
 `;
 
 const Button = styled.button`
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
   font-family: 'Open Sans', sans-serif;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-width: fit-content;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Ensure text doesn't wrap */
+  span {
+    display: inline-block;
   }
 `;
 
@@ -253,13 +286,13 @@ export const ExcelHandler: React.FC<IExcelHandlerProps> = ({
       <Controls className="excel-controls" $isVisible={showControls}>
         <ControlGroup>
           <Button onClick={handleDownloadExcel} title="Download Excel Template (Ctrl+Shift+D)">
-            📥 Template
+            📥 <span>Template</span>
           </Button>
           <Button onClick={() => excelInputRef.current?.click()} title="Upload Excel File">
-            📤 Excel
+            📤 <span>Upload Excel</span>
           </Button>
           <Button onClick={handleExportToExcel} title="Export to Excel (Ctrl+Shift+X)">
-            💾 Export
+            💾 <span>Export Data</span>
           </Button>
           <FileInput
             ref={excelInputRef}
@@ -272,10 +305,10 @@ export const ExcelHandler: React.FC<IExcelHandlerProps> = ({
 
         <ControlGroup>
           <Button onClick={handleDownloadJson} title="Download JSON (Ctrl+Shift+J)">
-            ⬇️ JSON
+            ⬇️ <span>Export JSON</span>
           </Button>
           <Button onClick={() => jsonInputRef.current?.click()} title="Upload JSON File">
-            ⬆️ JSON
+            ⬆️ <span>Upload JSON</span>
           </Button>
           <FileInput
             ref={jsonInputRef}

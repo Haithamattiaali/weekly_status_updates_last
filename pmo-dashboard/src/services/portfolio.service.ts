@@ -7,26 +7,30 @@ import { supabase, isSupabaseConfigured } from './supabase.client';
 import { IPortfolioData, IPortfolioVersion, IExcelTemplateStructure } from '../core/contracts/IPortfolioData';
 import { ExcelService } from './excel.service';
 import { mockPortfolioData } from './mock.data';
+import { offlineStorage } from './offline-storage.service';
 
 export class PortfolioService {
   private excelService: ExcelService;
 
   constructor() {
     this.excelService = new ExcelService();
+    // Initialize offline storage
+    offlineStorage.initialize();
   }
 
   /**
    * Get current portfolio version
    */
   async getCurrentVersion(): Promise<IPortfolioData> {
-    // Use mock data if Supabase is not configured
+    // Use offline storage if Supabase is not configured
     if (!isSupabaseConfigured()) {
-      return mockPortfolioData;
+      const offlineData = offlineStorage.getCurrentPortfolio();
+      return offlineData || mockPortfolioData;
     }
 
     try {
-      // Get latest version
-      const { data: version, error: versionError } = await supabase
+      // Get latest version from Supabase
+      const { data: version, error: versionError } = await supabase!
         .from('portfolio_versions')
         .select('*')
         .order('created_at', { ascending: false })
@@ -39,10 +43,10 @@ export class PortfolioService {
 
       // Get related data
       const [statuses, highlights, lowlights, milestones] = await Promise.all([
-        supabase.from('project_status').select('*').eq('version_id', version.id),
-        supabase.from('highlights').select('*').eq('version_id', version.id),
-        supabase.from('lowlights').select('*').eq('version_id', version.id),
-        supabase.from('milestones').select('*').eq('version_id', version.id),
+        supabase!.from('project_status').select('*').eq('version_id', version.id),
+        supabase!.from('highlights').select('*').eq('version_id', version.id),
+        supabase!.from('lowlights').select('*').eq('version_id', version.id),
+        supabase!.from('milestones').select('*').eq('version_id', version.id),
       ]);
 
       return {
@@ -54,8 +58,9 @@ export class PortfolioService {
       };
     } catch (error) {
       console.error('Error fetching current version:', error);
-      // Fallback to mock data
-      return mockPortfolioData;
+      // Fallback to offline storage
+      const offlineData = offlineStorage.getCurrentPortfolio();
+      return offlineData || mockPortfolioData;
     }
   }
 
@@ -64,11 +69,12 @@ export class PortfolioService {
    */
   async getVersionHistory(limit: number = 10): Promise<IPortfolioVersion[]> {
     if (!isSupabaseConfigured()) {
-      return [mockPortfolioData.version];
+      const versions = offlineStorage.getVersions();
+      return versions.slice(0, limit);
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabase!
         .from('portfolio_versions')
         .select('*')
         .order('created_at', { ascending: false })
@@ -81,7 +87,8 @@ export class PortfolioService {
       return data || [];
     } catch (error) {
       console.error('Error fetching version history:', error);
-      return [mockPortfolioData.version];
+      const versions = offlineStorage.getVersions();
+      return versions.slice(0, limit);
     }
   }
 
@@ -89,23 +96,23 @@ export class PortfolioService {
    * Create new version from Excel
    */
   async createVersionFromExcel(file: File): Promise<IPortfolioData> {
-    // Parse Excel file
-    const parsedData = await this.excelService.parseExcel(file);
-
-    // Validate data
-    const validation = await this.excelService.validateData(parsedData);
-    if (!validation.isValid) {
-      throw new Error(`Invalid data: ${validation.errors.join(', ')}`);
-    }
-
-    if (!isSupabaseConfigured()) {
-      // Return mock data if Supabase not configured
-      return mockPortfolioData;
-    }
-
     try {
-      // Create new version
-      const { data: newVersion, error: versionError } = await supabase
+      // Parse Excel file
+      const parsedData = await this.excelService.parseExcel(file);
+
+      // Validate data
+      const validation = await this.excelService.validateData(parsedData);
+      if (!validation.isValid) {
+        throw new Error(`Invalid data: ${validation.errors.join(', ')}`);
+      }
+
+      if (!isSupabaseConfigured()) {
+        // Use offline storage
+        return this.createVersionFromExcelOffline(parsedData);
+      }
+
+      // Create new version in Supabase
+      const { data: newVersion, error: versionError } = await supabase!
         .from('portfolio_versions')
         .insert({
           week_number: parsedData.metadata['Week Number'],
@@ -127,7 +134,7 @@ export class PortfolioService {
 
       // Insert project statuses
       if (parsedData.projects.length > 0) {
-        await supabase.from('project_status').insert(
+        await supabase!.from('project_status').insert(
           parsedData.projects.map(p => ({
             version_id: versionId,
             project_name: p['Project Name'],
@@ -141,7 +148,7 @@ export class PortfolioService {
 
       // Insert highlights
       if (parsedData.highlights.length > 0) {
-        await supabase.from('highlights').insert(
+        await supabase!.from('highlights').insert(
           parsedData.highlights.map(h => ({
             version_id: versionId,
             project: h['Project'],
@@ -153,7 +160,7 @@ export class PortfolioService {
 
       // Insert lowlights
       if (parsedData.lowlights.length > 0) {
-        await supabase.from('lowlights').insert(
+        await supabase!.from('lowlights').insert(
           parsedData.lowlights.map(l => ({
             version_id: versionId,
             project: l['Project'],
@@ -165,7 +172,7 @@ export class PortfolioService {
 
       // Insert milestones
       if (parsedData.milestones.length > 0) {
-        await supabase.from('milestones').insert(
+        await supabase!.from('milestones').insert(
           parsedData.milestones.map(m => ({
             version_id: versionId,
             project: m['Project'],
@@ -182,8 +189,76 @@ export class PortfolioService {
       return this.getCurrentVersion();
     } catch (error) {
       console.error('Error creating version from Excel:', error);
-      throw error;
+      // Fallback to offline storage on error
+      if (error instanceof Error && error.message.includes('Invalid data')) {
+        throw error;
+      }
+      throw new Error(`Failed to create version from Excel: ${error}`);
     }
+  }
+
+  /**
+   * Create version from Excel using offline storage
+   */
+  private async createVersionFromExcelOffline(parsedData: IExcelTemplateStructure): Promise<IPortfolioData> {
+    // Create new version
+    const newVersion = offlineStorage.createNewVersion({
+      portfolio_name: 'Enterprise Projects Portfolio',
+      week_number: parsedData.metadata['Week Number'],
+      period_start: parsedData.metadata['Report Period Start'],
+      period_end: parsedData.metadata['Report Period End'],
+      report_date: parsedData.metadata['Report Date'] || new Date().toISOString(),
+      update_number: parsedData.metadata['Update Number'],
+    });
+
+    const versionId = newVersion.id;
+
+    // Create portfolio data structure
+    const portfolioData: IPortfolioData = {
+      version: newVersion,
+      projectStatuses: parsedData.projects.map(p => ({
+        id: `${versionId}-ps-${Math.random().toString(36).substr(2, 9)}`,
+        version_id: versionId,
+        project_name: p['Project Name'],
+        status: p['Status'] as 'Green' | 'Amber' | 'Red',
+        trend: p['Trend'] as '↑' | '→' | '↓',
+        project_manager: p['Project Manager'],
+        next_milestone: p['Next Milestone'],
+        created_at: new Date().toISOString(),
+      })),
+      highlights: parsedData.highlights.map(h => ({
+        id: `${versionId}-h-${Math.random().toString(36).substr(2, 9)}`,
+        version_id: versionId,
+        project_name: h['Project'],
+        description: h['Description'],
+        category: h['Category'],
+        created_at: new Date().toISOString(),
+      })),
+      lowlights: parsedData.lowlights.map(l => ({
+        id: `${versionId}-l-${Math.random().toString(36).substr(2, 9)}`,
+        version_id: versionId,
+        project_name: l['Project'],
+        description: l['Description'],
+        severity: l['Severity'] as 'High' | 'Medium' | 'Low',
+        created_at: new Date().toISOString(),
+      })),
+      milestones: parsedData.milestones.map(m => ({
+        id: `${versionId}-m-${Math.random().toString(36).substr(2, 9)}`,
+        version_id: versionId,
+        project_name: m['Project'],
+        milestone_name: m['Milestone'],
+        owner: m['Owner'],
+        due_date: m['Due Date'],
+        status: m['Status'],
+        workstream_update: m['Workstream Update'],
+        created_at: new Date().toISOString(),
+      })),
+    };
+
+    // Save to offline storage
+    offlineStorage.savePortfolioData(portfolioData);
+
+    return portfolioData;
   }
 
   /**
@@ -240,13 +315,22 @@ export class PortfolioService {
    */
   async updateVersion(id: string, data: Partial<IPortfolioData>): Promise<void> {
     if (!isSupabaseConfigured()) {
+      // Update in offline storage
+      if (data.version) {
+        const versions = offlineStorage.getVersions();
+        const index = versions.findIndex(v => v.id === id);
+        if (index >= 0) {
+          versions[index] = { ...versions[index], ...data.version };
+          offlineStorage.saveVersions(versions);
+        }
+      }
       return;
     }
 
     try {
       // Update version metadata if provided
       if (data.version) {
-        const { error } = await supabase
+        const { error } = await supabase!
           .from('portfolio_versions')
           .update(data.version)
           .eq('id', id);

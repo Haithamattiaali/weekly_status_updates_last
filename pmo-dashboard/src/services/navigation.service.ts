@@ -23,7 +23,7 @@ export class NavigationService {
 
     try {
       // Get version
-      const { data: version, error: versionError } = await supabase
+      const { data: version, error: versionError } = await supabase!
         .from('portfolio_versions')
         .select('*')
         .eq('id', versionId)
@@ -35,10 +35,10 @@ export class NavigationService {
 
       // Get related data
       const [statuses, highlights, lowlights, milestones] = await Promise.all([
-        supabase.from('project_status').select('*').eq('version_id', versionId),
-        supabase.from('highlights').select('*').eq('version_id', versionId),
-        supabase.from('lowlights').select('*').eq('version_id', versionId),
-        supabase.from('milestones').select('*').eq('version_id', versionId),
+        supabase!.from('project_status').select('*').eq('version_id', versionId),
+        supabase!.from('highlights').select('*').eq('version_id', versionId),
+        supabase!.from('lowlights').select('*').eq('version_id', versionId),
+        supabase!.from('milestones').select('*').eq('version_id', versionId),
       ]);
 
       return {
@@ -95,7 +95,7 @@ export class NavigationService {
     }
 
     try {
-      const { data: latestVersion, error } = await supabase
+      const { data: latestVersion, error } = await supabase!
         .from('portfolio_versions')
         .select('*')
         .order('created_at', { ascending: false })
@@ -122,7 +122,7 @@ export class NavigationService {
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabase!
         .from('portfolio_versions')
         .select('week_number')
         .order('week_number', { ascending: false });
@@ -160,7 +160,7 @@ export class NavigationService {
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await supabase!
         .from('portfolio_versions')
         .select('*')
         .eq('week_number', weekNumber)

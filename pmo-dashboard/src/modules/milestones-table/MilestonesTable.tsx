@@ -49,15 +49,15 @@ const TBody = styled.tbody`
   }
 `;
 
-const TD = styled.td<{ isProject?: boolean }>`
+const TD = styled.td<{ $isProject?: boolean }>`
   padding: 10px 12px;
   border-bottom: 1px solid #e2e1e6;
   color: #2d2d2d;
   font-size: 12px;
   line-height: 1.5;
-  vertical-align: ${props => props.isProject ? 'top' : 'middle'};
+  vertical-align: ${props => props.$isProject ? 'top' : 'middle'};
 
-  ${props => props.isProject && `
+  ${props => props.$isProject && `
     strong {
       color: #9e1f63;
       font-weight: 700;
@@ -241,7 +241,7 @@ export const MilestonesTable: React.FC<IMilestonesTableProps> = ({
               projectMilestones.map((milestone, index) => (
                 <tr key={`milestone-${milestone.id || `${project}-${index}`}`}>
                   {index === 0 && (
-                    <TD rowSpan={projectMilestones.length} isProject>
+                    <TD rowSpan={projectMilestones.length} $isProject>
                       <strong>{project}</strong>
                     </TD>
                   )}

@@ -169,7 +169,7 @@ function App() {
           <ExcelHandler
             onDataImport={handleDataImport}
             currentData={state.currentData!}
-            isVisible={false}
+            isVisible={true}
           />
 
           <DashboardHeader
