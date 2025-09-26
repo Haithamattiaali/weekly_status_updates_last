@@ -1,0 +1,169 @@
+/**
+ * PMO Header Styles
+ * Critical for maintaining 100% visual fidelity
+ */
+
+.pmoHeader {
+  background: linear-gradient(135deg, #9e1f63 0%, #721548 100%);
+  padding: 16px 30px;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.pmoHeader::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -100px;
+  width: 300px;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05));
+  transform: skewX(-25deg);
+}
+
+.pmoContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.pmoBrand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.pmoLogo {
+  width: 50px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+.pmoLogo span {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #9e1f63;
+  letter-spacing: -0.5px;
+}
+
+.pmoTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pmoMainTitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.pmoSubTitle {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.pmoMeta {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.pmoBadge {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 8px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pmoBadgeIcon {
+  width: 18px;
+  height: 18px;
+  fill: #ffffff;
+  opacity: 0.9;
+}
+
+.pmoBadgeText {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Mobile responsive styles */
+@media (max-width: 768px) {
+  .pmoHeader {
+    padding: 12px 15px;
+  }
+
+  .pmoContent {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .pmoLogo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pmoLogo span {
+    font-size: 14px;
+  }
+
+  .pmoMainTitle {
+    font-size: 18px;
+  }
+
+  .pmoSubTitle {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  .pmoMeta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pmoBadge {
+    padding: 6px 12px;
+    flex: 1;
+    min-width: 140px;
+    justify-content: center;
+  }
+
+  .pmoBadgeIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pmoBadgeText {
+    font-size: 10px;
+  }
+}

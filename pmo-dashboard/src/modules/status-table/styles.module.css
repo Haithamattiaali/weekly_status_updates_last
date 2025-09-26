@@ -1,0 +1,157 @@
+/**
+ * Status Table Styles
+ * Critical for maintaining 100% visual fidelity
+ */
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.statusTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.statusTable thead {
+  background: #f8f9fa;
+  border-bottom: 2px solid #e2e1e6;
+}
+
+.statusTable th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  color: #6a686f;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: 'Open Sans', sans-serif;
+}
+
+.statusTable tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.3s ease;
+}
+
+.statusTable tbody tr:hover {
+  background: #fafafa;
+}
+
+.statusTable td {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #2d2d2d;
+  line-height: 1.4;
+  font-family: 'Open Sans', sans-serif;
+}
+
+.projectName {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.statusIndicator {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-right: 6px;
+}
+
+.statusGreen {
+  background: #d4edda;
+  color: #155724;
+}
+
+.statusAmber {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.statusRed {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.trendArrow {
+  font-size: 14px;
+  font-weight: bold;
+  margin-left: 4px;
+}
+
+.trendUp {
+  color: #28a745;
+}
+
+.trendSame {
+  color: #6c757d;
+}
+
+.trendDown {
+  color: #dc3545;
+}
+
+/* Loading, Error, and Empty States */
+.loadingState,
+.errorState,
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  color: #6a686f;
+  font-size: 14px;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e2e1e6;
+  border-top-color: #9e1f63;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.errorState {
+  color: #721c24;
+  background: #f8d7da;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .statusTable {
+    font-size: 12px;
+  }
+
+  .statusTable th {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .statusTable td {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .statusIndicator {
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+}
