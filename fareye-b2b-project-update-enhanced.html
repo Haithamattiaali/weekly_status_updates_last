@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROCEED Project Management Office - Portfolio Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', Verdana, Arial, sans-serif;
+            background: linear-gradient(135deg, #f2f2f4 0%, #e2e1e6 100%);
+            padding: 20px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(66, 64, 70, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Add subtle border to emphasize PMO authority */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #9e1f63 0%, #721548 50%, #9e1f63 100%);
+            z-index: 10;
+        }
+
+        /* PMO Header Branding */
+        .pmo-header {
+            background: linear-gradient(135deg, #9e1f63 0%, #721548 100%);
+            padding: 16px 30px;
+            border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pmo-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100px;
+            width: 300px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05));
+            transform: skewX(-25deg);
+        }
+
+        .pmo-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+
+        .pmo-brand {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .pmo-logo {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .pmo-logo::before {
+            content: 'PMO';
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: #9e1f63;
+            letter-spacing: -0.5px;
+        }
+
+        .pmo-titles {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .pmo-main-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .pmo-sub-title {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.85);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .pmo-meta {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .pmo-badge {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pmo-badge-icon {
+            width: 18px;
+            height: 18px;
+            fill: #ffffff;
+            opacity: 0.9;
+        }
+
+        .pmo-badge-text {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #424046 0%, #2d2d2d 100%);
+            color: #ffffff;
+            padding: 30px 30px 40px 30px;
+            position: relative;
+            overflow: hidden;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(158, 31, 99, 0.15));
+            transform: skewX(-15deg);
+        }
+
+        .header-top {
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 400;
+            color: #e2e1e6;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .period-display {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .period-main {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .period-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #9e1f63 0%, #721548 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .period-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #ffffff;
+        }
+
+        .period-text {
+            flex-grow: 1;
+        }
+
+        .period-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #cb5b96;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .period-dates {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .period-week {
+            font-size: 14px;
+            color: #e2e1e6;
+            margin-top: 2px;
+        }
+
+        .period-meta {
+            display: flex;
+            gap: 30px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #cb5b96;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            color: #f2f2f4;
+            font-size: 13px;
+        }
+
+        /* Excel controls - hidden by default, toggle with Ctrl+Shift+E */
+        .excel-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 2;
+            display: none;  /* Hidden by default to match original UI */
+            gap: 10px;
+        }
+
+        .excel-controls.visible {
+            display: flex;
+        }
+
+        .excel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        .excel-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .excel-upload-input {
+            display: none;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: #9e1f63;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #e05e3d;
+            display: inline-block;
+        }
+
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background: #f2f2f4;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #9e1f63;
+        }
+
+        .highlight-header {
+            font-weight: 600;
+            color: #424046;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .highlight-item {
+            color: #3a3a3a;
+            line-height: 1.7;
+            padding-left: 15px;
+            position: relative;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .highlight-item strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .highlight-item::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #e05e3d;
+        }
+
+        .milestone-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(66, 64, 70, 0.1);
+        }
+
+        .milestone-table thead {
+            background: linear-gradient(135deg, #9e1f63, #721548);
+            color: #ffffff;
+        }
+
+        .milestone-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .milestone-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .milestone-table tbody tr:hover {
+            background: #f2f2f4;
+            transform: translateX(2px);
+        }
+
+        .milestone-table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .milestone-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e1e6;
+            color: #2d2d2d;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* Project names with rowspan get the brand color */
+        .milestone-table tbody td[rowspan] strong {
+            color: #9e1f63;
+            font-weight: 700;
+        }
+
+        /* All other strong text in the table should be black */
+        .milestone-table tbody td:not([rowspan]) strong {
+            color: #1a1a1a !important;
+            font-weight: 600;
+        }
+
+        /* Compact status table styles */
+        .status-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .status-table thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e2e1e6;
+        }
+
+        .status-table th {
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            color: #6a686f;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-table tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .status-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .status-table td {
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #2d2d2d;
+            line-height: 1.4;
+        }
+
+        .status-table .project-name {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .status-table .status-indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-table .status-green {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-table .status-amber {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-table .status-red {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .milestone-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .project-separator {
+            border-top: 1px solid #e8e8e8;
+            height: 0;
+            opacity: 0.5;
+        }
+
+        .project-header-row {
+            background: linear-gradient(135deg, #9e1f63, #721548);
+            color: white;
+        }
+
+        .project-header-row td {
+            padding: 12px 15px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: capitalize;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .status-completed {
+            background: rgba(45, 138, 84, 0.15);
+            color: #1c6e3a;
+            border: 1px solid rgba(45, 138, 84, 0.3);
+        }
+
+        .status-in-progress {
+            background: rgba(255, 165, 0, 0.15);
+            color: #cc6600;
+            border: 1px solid rgba(255, 165, 0, 0.3);
+        }
+
+        .status-pending {
+            background: rgba(106, 104, 111, 0.15);
+            color: #4a484f;
+            border: 1px solid rgba(106, 104, 111, 0.3);
+        }
+
+        .status-blocked {
+            background: rgba(220, 20, 60, 0.15);
+            color: #b91c3c;
+            border: 1px solid rgba(220, 20, 60, 0.3);
+        }
+
+        .date-badge {
+            background: rgba(226, 225, 230, 0.3);
+            color: #6a686f;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+            font-size: 10px;
+        }
+
+        .workstream-update {
+            background: rgba(248, 249, 250, 0.8);
+            padding: 8px 10px;
+            border-radius: 4px;
+            border-left: 2px solid rgba(0, 91, 140, 0.4);
+            line-height: 1.5;
+            font-size: 12px;
+            color: #2d2d2d;
+            font-weight: 600;
+        }
+
+        .footer {
+            background: #424046;
+            color: #e2e1e6;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+        }
+
+        .brand-mark {
+            display: inline-block;
+            background: #9e1f63;
+            color: #ffffff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin: 0 5px;
+        }
+
+        /* Loading overlay - permanently hidden to match original UI */
+        .loading-overlay {
+            display: none !important;  /* Always hidden */
+        }
+
+        /* Loading spinner - removed as not needed */
+        .loading-spinner {
+            display: none;
+        }
+
+        /* Spin animation removed - not needed */
+
+        /* Notification - permanently hidden to match original UI */
+        .notification {
+            display: none !important;  /* Always hidden */
+        }
+
+        /* Notification style classes removed - not needed */
+
+        /* SlideIn animation removed - not needed */
+        /* Simplified Navigation Styles */
+
+        /* Floating Navigation - Minimal Side Panel */
+        .floating-nav {
+            position: fixed;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 24px rgba(66, 64, 70, 0.2);
+            padding: 12px 8px;
+            z-index: 1001;
+            border-radius: 10px;
+            border: 1px solid rgba(158, 31, 99, 0.15);
+            transition: all 0.3s ease;
+            width: fit-content;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Removed toggle button - panel always visible */
+
+        .floating-nav-title {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            color: #9e9e9e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        /* Removed collapsed state - panel always visible */
+
+        /* Simplified nav controls */
+        .nav-btn-simple {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 10px;
+            width: 100%;
+            height: 32px;
+            background: #ffffff;
+            border: 1px solid #e2e1e6;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-btn-simple:hover:not(:disabled) {
+            background: #9e1f63;
+            border-color: #9e1f63;
+        }
+
+        .nav-btn-simple:hover:not(:disabled) svg {
+            fill: #ffffff;
+        }
+
+        .nav-btn-simple:hover:not(:disabled) .nav-btn-text {
+            color: #ffffff;
+        }
+
+        .nav-btn-simple:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-btn-simple svg {
+            width: 16px;
+            height: 16px;
+            fill: #424046;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .nav-btn-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: #424046;
+            transition: all 0.2s ease;
+        }
+
+        .nav-controls-simple {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .nav-week-indicator {
+            font-size: 12px;
+            color: #424046;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .nav-date-range {
+            font-size: 10px;
+            color: #9e1f63;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 4px 8px;
+            background: rgba(158, 31, 99, 0.05);
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        /* Removed timeline - keeping navigation minimal */
+
+        /* Removed swipe indicator - keeping UI clean */
+
+        /* Removed navigation loading overlay - keeping UI clean */
+
+        /* Transition Effects */
+        .container {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .container.transitioning-out {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+
+        .container.transitioning-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Removed historical banner - keeping UI clean */
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .floating-nav {
+                right: 10px;
+                width: auto;
+            }
+
+            .nav-btn-text {
+                display: none; /* Hide text on mobile to save space */
+            }
+
+            .nav-btn-simple {
+                padding: 8px;
+                width: 40px;
+                height: 40px;
+            }
+
+            /* PMO Header Mobile */
+            .pmo-header {
+                padding: 12px 15px;
+            }
+
+            .pmo-content {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .pmo-logo {
+                width: 40px;
+                height: 40px;
+            }
+
+            .pmo-logo::before {
+                font-size: 14px;
+            }
+
+            .pmo-main-title {
+                font-size: 18px;
+            }
+
+            .pmo-sub-title {
+                font-size: 11px;
+                letter-spacing: 1px;
+            }
+
+            .pmo-meta {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 10px;
+                width: 100%;
+            }
+
+            .pmo-badge {
+                padding: 6px 12px;
+                flex: 1;
+                min-width: 140px;
+                justify-content: center;
+            }
+
+            .pmo-badge-icon {
+                width: 16px;
+                height: 16px;
+            }
+
+            .pmo-badge-text {
+                font-size: 10px;
+            }
+
+            .header {
+                min-height: 320px;
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .period-dates {
+                font-size: 20px;
+            }
+
+            .period-meta {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+
+        /* Removed tooltips - keeping UI minimal */
+
+        /* Removed keyboard hints - keeping UI clean */
+    </style>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="convert-formats.js"></script>
+    <script src="dashboard-bind.js"></script>
+</head>
+<body>
+    <!-- Removed all navigation overlays and banners -->
+
+    <!-- Minimal Floating Navigation Panel -->
+    <div class="floating-nav" id="floatingNav">
+        <div class="floating-nav-title">Navigation</div>
+        <div class="nav-week-indicator" id="navWeekIndicator">Week 39 (-3)</div>
+        <div class="nav-date-range" id="navDateRange">Oct 28 - Nov 3</div>
+        <div class="nav-controls-simple">
+            <button class="nav-btn-simple" id="prevBtn" onclick="navigateToPrevious()" title="Previous Week" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+                </svg>
+                <span class="nav-btn-text">Previous</span>
+            </button>
+            <button class="nav-btn-simple" id="nextBtn" onclick="navigateToNext()" title="Next Week" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+                </svg>
+                <span class="nav-btn-text">Next</span>
+            </button>
+            <button class="nav-btn-simple" id="latestBtn" onclick="navigateToLatest()" title="Latest" style="display: none;">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                </svg>
+                <span class="nav-btn-text">Latest</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Removed swipe indicator and keyboard hints -->
+
+    <div class="container">
+        <!-- PMO Header Section -->
+        <div class="pmo-header">
+            <div class="pmo-content">
+                <div class="pmo-brand">
+                    <div class="pmo-logo"></div>
+                    <div class="pmo-titles">
+                        <div class="pmo-main-title">PROCEED Project Management Office</div>
+                        <div class="pmo-sub-title">Portfolio Governance & Strategic Oversight</div>
+                    </div>
+                </div>
+                <div class="pmo-meta">
+                    <div class="pmo-badge">
+                        <svg class="pmo-badge-icon" viewBox="0 0 24 24">
+                            <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                        </svg>
+                        <span class="pmo-badge-text">Official PMO Report</span>
+                    </div>
+                    <div class="pmo-badge">
+                        <svg class="pmo-badge-icon" viewBox="0 0 24 24">
+                            <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                        </svg>
+                        <span class="pmo-badge-text">Executive Dashboard</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="header">
+            <div class="excel-controls">
+                <!-- Excel controls -->
+                <button class="excel-btn" onclick="downloadTemplate()">📥 Excel</button>
+                <button class="excel-btn" onclick="document.getElementById('excelUpload').click()">📤 Excel</button>
+                <input type="file" id="excelUpload" class="excel-upload-input" accept=".xlsx,.xlsm" onchange="handleFileUpload(event)">
+
+                <!-- JSON controls -->
+                <div style="margin-left: 10px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.2);">
+                    <button class="excel-btn" onclick="downloadJson('domain')" title="Download JSON Template">⬇️ Download Template</button>
+                    <button class="excel-btn" onclick="document.getElementById('jsonUpload').click()" title="Upload JSON File">⬆️ Upload JSON</button>
+                    <input type="file" id="jsonUpload" class="excel-upload-input" accept=".json" onchange="handleJsonUpload(event)">
+                </div>
+            </div>
+            <div class="header-top">
+                <h1 data-bind="title">Weekly Project Portfolio Status Report</h1>
+                <div class="header-subtitle" data-bind="portfolio">Enterprise Projects Portfolio - PMO Governance</div>
+            </div>
+
+            <div class="period-display">
+                <div class="period-main">
+                    <div class="period-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                        </svg>
+                    </div>
+                    <div class="period-text">
+                        <div class="period-label">Currently Viewing</div>
+                        <div class="period-dates" data-bind="currentPeriod">September 11 - September 17, 2025</div>
+                        <div class="period-week" data-bind="weekNumber">Week 37 of 2025</div>
+                    </div>
+                </div>
+                <div class="period-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Report Generated:</span>
+                        <span class="meta-value" data-bind="reportDate">September 17, 2025</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Update Number:</span>
+                        <span class="meta-value" data-bind="updateNumber">Update #3 of 5</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Status:</span>
+                        <span class="meta-value" data-bind="versionStatus">Latest Update</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <section class="section">
+                <h2 class="section-title" data-bind="title_portfolioStatus">Portfolio Projects Status</h2>
+                <table class="status-table" data-bind="statusTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%" data-bind="th_project">Project</th>
+                            <th style="width: 12%" data-bind="th_status">Status</th>
+                            <th style="width: 23%" data-bind="th_projectManager">Project Manager</th>
+                            <th style="width: 30%" data-bind="th_nextMilestone">Next Milestone</th>
+                        </tr>
+                    </thead>
+                    <tbody data-bind="statusTableBody">
+                        <tr>
+                            <td class="project-name">FarEye B2B Transportation</td>
+                            <td><span class="status-indicator status-amber">Amber ↓</span></td>
+                            <td>Syed Zeeshan Mustafa</td>
+                            <td>UAT Completion (Sept 30)</td>
+                        </tr>
+                        <tr>
+                            <td class="project-name">Warehouse Automation Ph2</td>
+                            <td><span class="status-indicator status-green">Green ↑</span></td>
+                            <td>Ahmed Al-Rahman</td>
+                            <td>Integration Testing (Sept 25)</td>
+                        </tr>
+                        <tr>
+                            <td class="project-name">Digital Transformation</td>
+                            <td><span class="status-indicator status-red">Red ↓</span></td>
+                            <td>Sarah Mitchell</td>
+                            <td>Platform Selection (Delayed)</td>
+                        </tr>
+                        <tr>
+                            <td class="project-name">Customer Portal Upgrade</td>
+                            <td><span class="status-indicator status-amber">Amber →</span></td>
+                            <td>John Davies</td>
+                            <td>Beta Release (Oct 5)</td>
+                        </tr>
+                        <tr>
+                            <td class="project-name">Supply Chain Optimization</td>
+                            <td><span class="status-indicator status-green">Green →</span></td>
+                            <td>Maria Rodriguez</td>
+                            <td>Pilot Launch (Oct 1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title" data-bind="title_highlightsLowlights">Consolidated Highlights & Lowlights (All Projects)</h2>
+                <div class="highlights-grid" data-bind="hlGrid">
+                    <div>
+                        <div class="highlight-header">Highlights</div>
+                        <div data-bind="highlightsList">
+                            <div class="highlight-item"><strong>FarEye:</strong> Sprint 1 demo completed successfully with core B2B functionalities</div>
+                            <div class="highlight-item"><strong>Warehouse:</strong> Ahead of schedule by 5% with 8% cost savings achieved</div>
+                            <div class="highlight-item"><strong>Supply Chain:</strong> Risk mitigation completed, all high risks retired</div>
+                            <div class="highlight-item"><strong>Digital:</strong> Vendor contract renegotiated saving 12% on licensing</div>
+                            <div class="highlight-item"><strong>Portal:</strong> User acceptance testing achieved 85% positive feedback</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="highlight-header">Lowlights</div>
+                        <div data-bind="lowlightsList">
+                            <div class="highlight-item"><strong>FarEye:</strong> 30+ UAT issues pending classification, impacting timeline</div>
+                            <div class="highlight-item"><strong>Digital:</strong> Critical path slipped 15%, escalation required</div>
+                            <div class="highlight-item"><strong>Digital:</strong> 3 key positions unfilled, creating resource gap</div>
+                            <div class="highlight-item"><strong>Portal:</strong> Security vulnerability identified, patch required</div>
+                            <div class="highlight-item"><strong>FarEye:</strong> API bulk processing limitation impacting integration</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title" data-bind="title_keyMilestones">Key Milestones by Project</h2>
+                <table class="milestone-table" data-bind="milestonesTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%" data-bind="th_project_m">Project</th>
+                            <th style="width: 20%" data-bind="th_milestone">Milestone</th>
+                            <th style="width: 15%" data-bind="th_owner">Owner</th>
+                            <th style="width: 12%" data-bind="th_dueDate">Due Date</th>
+                            <th style="width: 10%" data-bind="th_statusBadge">Status</th>
+                            <th style="width: 28%"><strong data-bind="th_workstreamUpdate">Workstream Update</strong></th>
+                        </tr>
+                    </thead>
+                    <tbody data-bind="milestonesTableBody">
+                        <!-- Milestones will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+        </div>
+
+        <div class="footer">
+            <span class="brand-mark">PROCEED®</span>
+            <span data-bind="footerText">Portfolio Management Office | Weekly Status Update | Sept 11-17, 2025</span>
+        </div>
+    </div>
+
+    <!-- Loading overlay and notification removed to match original UI -->
+
+    <!-- Dynamic API configuration -->
+    <script>
+        // Determine API base URL based on environment
+        const getApiBase = () => {
+            // Check if running on Netlify (production)
+            if (window.location.hostname.includes('netlify.app')) {
+                return '/.netlify/functions/api';
+            }
+            // Check if running with Netlify dev
+            if (window.location.port === '8888') {
+                return '/.netlify/functions/api';
+            }
+            // Default to local backend
+            return 'http://localhost:3001/api';
+        };
+
+        const API_BASE = getApiBase();
+
+        // Simplified Navigation System
+        class NavigationController {
+            constructor() {
+                this.apiBase = API_BASE;
+                this.versions = [];
+                this.currentIndex = -1;
+                this.currentVersionId = null;
+                this.isLatest = true;
+                this.transitionDuration = 300; // ms
+
+                // Cache for version data
+                this.versionCache = new Map();
+
+                // Initialize after DOM ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => this.init());
+                } else {
+                    this.init();
+                }
+            }
+
+            async init() {
+                try {
+                    // Load all versions
+                    await this.loadVersions();
+
+                    // Setup event listeners
+                    this.setupEventListeners();
+
+                    // Initialize UI - wait for dashboard to load first
+                    setTimeout(() => {
+                        this.updateNavigationUI();
+                    }, 100);
+
+                    // Setup D3 visualizations
+                    this.initializeD3Visualizations();
+
+                    console.log('Navigation system initialized with', this.versions.length, 'versions');
+                } catch (error) {
+                    console.error('Failed to initialize navigation:', error);
+                }
+            }
+
+            async loadVersions() {
+                try {
+                    const response = await fetch(`${this.apiBase}/versions?limit=50`);
+                    if (!response.ok) throw new Error('Failed to load versions');
+
+                    const data = await response.json();
+                    this.versions = data.versions || [];
+
+                    // Sort versions by date (newest first)
+                    this.versions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+                    // Set current as latest (index 0)
+                    if (this.versions.length > 0) {
+                        this.currentIndex = 0;
+                        this.currentVersionId = this.versions[0].id;
+                        this.isLatest = true;
+                    }
+                } catch (error) {
+                    console.error('Error loading versions:', error);
+                    this.versions = [];
+                }
+            }
+
+            setupEventListeners() {
+                // Keyboard navigation only
+                document.addEventListener('keydown', this.handleKeyPress.bind(this));
+            }
+
+            // Removed swipe handlers - keeping UI simple
+
+            handleKeyPress(e) {
+                // Check if user is typing in an input field
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        this.navigateToPrevious();
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        this.navigateToNext();
+                        break;
+                    case 'Home':
+                        e.preventDefault();
+                        this.navigateToLatest();
+                        break;
+                }
+            }
+
+            async navigateToPrevious() {
+                if (this.currentIndex >= this.versions.length - 1) return;
+
+                this.currentIndex++;
+                await this.loadVersion(this.currentIndex);
+            }
+
+            async navigateToNext() {
+                if (this.currentIndex <= 0) return;
+
+                this.currentIndex--;
+                await this.loadVersion(this.currentIndex);
+            }
+
+            async navigateToLatest() {
+                if (this.currentIndex === 0) return;
+
+                this.currentIndex = 0;
+                await this.loadVersion(0);
+            }
+
+            async navigateToVersion(index) {
+                if (index < 0 || index >= this.versions.length) return;
+
+                this.currentIndex = index;
+                await this.loadVersion(index);
+            }
+
+            async loadVersion(index) {
+                if (index < 0 || index >= this.versions.length) return;
+
+                const version = this.versions[index];
+                this.showLoadingOverlay();
+
+                try {
+                    // Check cache first
+                    let versionData;
+                    if (this.versionCache.has(version.id)) {
+                        versionData = this.versionCache.get(version.id);
+                    } else {
+                        // Fetch version data
+                        const response = await fetch(`${this.apiBase}/versions/${version.id}`);
+                        if (!response.ok) throw new Error('Failed to load version');
+
+                        versionData = await response.json();
+
+                        // Cache the data
+                        this.versionCache.set(version.id, versionData);
+                    }
+
+                    // Animate transition
+                    await this.animateTransition();
+
+                    // Update dashboard with version data
+                    if (window.DashboardBinder && versionData.viewModel) {
+                        window.DashboardBinder.render(versionData.viewModel);
+                    }
+
+                    // Update state
+                    this.currentVersionId = version.id;
+                    this.isLatest = (index === 0);
+
+                    // Update UI - small delay to ensure DOM is updated
+                    setTimeout(() => {
+                        this.updateNavigationUI();
+                        this.updateVersionInfo(version);
+                    }, 50);
+
+                } catch (error) {
+                    console.error('Error loading version:', error);
+                    this.showNotification('Failed to load version', 'error');
+                } finally {
+                    this.hideLoadingOverlay();
+                }
+            }
+
+            async animateTransition() {
+                const container = document.querySelector('.container');
+                if (!container) return;
+
+                return new Promise(resolve => {
+                    // Fade out
+                    container.classList.add('transitioning-out');
+
+                    setTimeout(() => {
+                        // Fade in
+                        container.classList.remove('transitioning-out');
+                        container.classList.add('transitioning-in');
+
+                        setTimeout(() => {
+                            container.classList.remove('transitioning-in');
+                            resolve();
+                        }, this.transitionDuration);
+                    }, this.transitionDuration);
+                });
+            }
+
+            updateNavigationUI() {
+                const prevBtn = document.getElementById('prevBtn');
+                const nextBtn = document.getElementById('nextBtn');
+                const latestBtn = document.getElementById('latestBtn');
+
+                // Update Previous button
+                if (prevBtn) {
+                    prevBtn.disabled = this.currentIndex >= this.versions.length - 1;
+                }
+
+                // Update Next button
+                if (nextBtn) {
+                    nextBtn.disabled = this.currentIndex <= 0;
+                }
+
+                // Show/hide Latest button
+                if (latestBtn) {
+                    latestBtn.style.display = this.isLatest ? 'none' : 'inline-flex';
+                }
+
+                // Update week indicator
+                this.updateWeekIndicator();
+            }
+
+            updateVersionInfo(version) {
+                // Update status text in header
+                const versionStatus = document.querySelector('[data-bind="versionStatus"]');
+                if (versionStatus) {
+                    if (this.isLatest) {
+                        versionStatus.textContent = 'Latest Update';
+                    } else {
+                        const date = new Date(version.createdAt);
+                        versionStatus.textContent = `Historical - ${date.toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric'
+                        })}`;
+                    }
+                }
+
+                // Update update number
+                const updateNumber = document.querySelector('[data-bind="updateNumber"]');
+                if (updateNumber) {
+                    const totalUpdates = Math.min(this.versions.length, 5); // Show max 5 recent
+                    const currentNum = Math.min(this.currentIndex + 1, totalUpdates);
+                    updateNumber.textContent = `Update #${currentNum} of ${totalUpdates}`;
+                }
+            }
+
+            updateWeekIndicator() {
+                const weekIndicator = document.getElementById('navWeekIndicator');
+                const dateRange = document.getElementById('navDateRange');
+
+                if (!weekIndicator) return;
+
+                // Get the actual date range from the dashboard data
+                const currentPeriodElement = document.querySelector('[data-bind="currentPeriod"]');
+                const weekNumberElement = document.querySelector('[data-bind="weekNumber"]');
+
+                if (currentPeriodElement && currentPeriodElement.textContent) {
+                    // Extract dates from the format "September 11 - September 17, 2025"
+                    const periodText = currentPeriodElement.textContent;
+                    const dateParts = periodText.match(/(\w+\s+\d+)\s*-\s*(\w+\s+\d+),?\s*(\d{4})?/);
+
+                    if (dateParts) {
+                        // Format as shorter version for navigation panel
+                        const startDate = dateParts[1]; // e.g., "September 11"
+                        const endDate = dateParts[2];   // e.g., "September 17"
+                        const year = dateParts[3] || new Date().getFullYear();
+
+                        // Convert to shorter month format
+                        const formatShortDate = (dateStr) => {
+                            const months = {
+                                'January': 'Jan', 'February': 'Feb', 'March': 'Mar',
+                                'April': 'Apr', 'May': 'May', 'June': 'Jun',
+                                'July': 'Jul', 'August': 'Aug', 'September': 'Sep',
+                                'October': 'Oct', 'November': 'Nov', 'December': 'Dec'
+                            };
+                            const parts = dateStr.split(' ');
+                            if (parts.length >= 2) {
+                                const shortMonth = months[parts[0]] || parts[0].substring(0, 3);
+                                return `${shortMonth} ${parts[1]}`;
+                            }
+                            return dateStr;
+                        };
+
+                        if (dateRange) {
+                            dateRange.textContent = `${formatShortDate(startDate)} - ${formatShortDate(endDate)}`;
+                        }
+                    }
+                } else if (dateRange) {
+                    // Fallback if no data available
+                    dateRange.textContent = '--';
+                }
+
+                // Update week indicator
+                if (weekNumberElement && weekNumberElement.textContent) {
+                    // Extract week number from "Week 37 of 2025"
+                    const weekMatch = weekNumberElement.textContent.match(/Week\s+(\d+)/);
+                    const weekNum = weekMatch ? weekMatch[1] : '--';
+
+                    if (this.isLatest) {
+                        weekIndicator.textContent = `Week ${weekNum} (Current)`;
+                    } else {
+                        const weeksAgo = this.currentIndex;
+                        weekIndicator.textContent = `Week ${weekNum} (-${weeksAgo})`;
+                    }
+                } else {
+                    // Fallback to old calculation method if data not available
+                    if (this.currentIndex >= 0 && this.currentIndex < this.versions.length) {
+                        const version = this.versions[this.currentIndex];
+                        const date = new Date(version.createdAt);
+                        const weekNum = this.getWeekNumber(date);
+
+                        if (this.isLatest) {
+                            weekIndicator.textContent = `Week ${weekNum} (Current)`;
+                        } else {
+                            const weeksAgo = this.currentIndex;
+                            weekIndicator.textContent = `Week ${weekNum} (-${weeksAgo})`;
+                        }
+                    } else {
+                        weekIndicator.textContent = 'Week --';
+                    }
+                }
+            }
+
+            getWeekNumber(date) {
+                const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+                const dayNum = d.getUTCDay() || 7;
+                d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+                const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+                return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            }
+
+            // Removed historical indicator and timeline progress - keeping UI clean
+
+            initializeD3Visualizations() {
+                // Removed D3 visualizations - keeping navigation minimal
+            }
+
+            showLoadingOverlay() {
+                // Removed loading overlay - keeping UI clean
+            }
+
+            hideLoadingOverlay() {
+                // Removed loading overlay - keeping UI clean
+            }
+
+            showNotification(message, type = 'info') {
+                if (typeof showNotification === 'function') {
+                    showNotification(message, type);
+                } else {
+                    console.log(`[${type}] ${message}`);
+                }
+            }
+        }
+
+        // Initialize navigation controller
+        window.navigationController = new NavigationController();
+
+        // Global navigation functions
+        function navigateToPrevious() {
+            if (window.navigationController) {
+                window.navigationController.navigateToPrevious();
+            }
+        }
+
+        function navigateToNext() {
+            if (window.navigationController) {
+                window.navigationController.navigateToNext();
+            }
+        }
+
+        function navigateToLatest() {
+            if (window.navigationController) {
+                window.navigationController.navigateToLatest();
+            }
+        }
+
+        // Removed toggle menu function - panel always visible
+
+        // RAG Status Evaluation Algorithm (runs in background)
+        class ProjectStatusEvaluator {
+            constructor() {
+                this.thresholds = {
+                    schedule: { green: 0.98, amber: 0.90 },
+                    cost: { green: 0.98, amber: 0.90 },
+                    quality: { green: { sev1: 0, sev2: 0 }, amber: { sev1: 0, sev2: 3 } },
+                    risk: { green: 0.3, amber: 0.6 }
+                };
+            }
+
+            evaluateProject(metrics) {
+                const scheduleStatus = this.evaluateSchedule(metrics.spi);
+                const costStatus = this.evaluateCost(metrics.cpi);
+                const qualityStatus = this.evaluateQuality(metrics);
+                const riskStatus = this.evaluateRisk(metrics.riskScore);
+
+                // Worst-of rule for overall status
+                const statuses = [scheduleStatus, costStatus, qualityStatus, riskStatus];
+                const severityMap = { green: 0, amber: 1, red: 2 };
+                const worstStatus = statuses.reduce((worst, current) => {
+                    return severityMap[current] > severityMap[worst] ? current : worst;
+                }, 'green');
+
+                return {
+                    overall: worstStatus,
+                    dimensions: { schedule: scheduleStatus, cost: costStatus, quality: qualityStatus, risk: riskStatus }
+                };
+            }
+
+            evaluateSchedule(spi) {
+                if (spi >= this.thresholds.schedule.green) return 'green';
+                if (spi >= this.thresholds.schedule.amber) return 'amber';
+                return 'red';
+            }
+
+            evaluateCost(cpi) {
+                if (cpi >= this.thresholds.cost.green) return 'green';
+                if (cpi >= this.thresholds.cost.amber) return 'amber';
+                return 'red';
+            }
+
+            evaluateQuality(metrics) {
+                const { sev1Defects = 0, sev2Defects = 0, issues = 0 } = metrics;
+                if (sev1Defects <= this.thresholds.quality.green.sev1 && sev2Defects <= this.thresholds.quality.green.sev2) return 'green';
+                if (sev1Defects <= this.thresholds.quality.amber.sev1 && sev2Defects <= this.thresholds.quality.amber.sev2) return 'amber';
+                return 'red';
+            }
+
+            evaluateRisk(riskScore) {
+                if (riskScore <= this.thresholds.risk.green) return 'green';
+                if (riskScore <= this.thresholds.risk.amber) return 'amber';
+                return 'red';
+            }
+
+            detectHighlights(current, previous) {
+                const highlights = [];
+                if (current.spi >= 1.05) highlights.push({ type: 'schedule', description: `SPI at ${current.spi.toFixed(2)}, ahead of schedule` });
+                if (current.cpi >= 1.05) highlights.push({ type: 'cost', description: `CPI at ${current.cpi.toFixed(2)}, under budget` });
+                if (current.sev1Defects === 0 && current.sev2Defects === 0) highlights.push({ type: 'quality', description: 'Zero critical defects' });
+                if (current.milestoneCompletion > 0.95) highlights.push({ type: 'delivery', description: `${(current.milestoneCompletion * 100).toFixed(0)}% milestone completion` });
+                return highlights;
+            }
+
+            detectLowlights(current, previous) {
+                const lowlights = [];
+                if (current.spi <= 0.95) lowlights.push({ type: 'schedule', description: `SPI at ${current.spi.toFixed(2)}, behind schedule` });
+                if (current.cpi <= 0.95) lowlights.push({ type: 'cost', description: `CPI at ${current.cpi.toFixed(2)}, over budget` });
+                if (current.sev1Defects >= 1) lowlights.push({ type: 'quality', description: `${current.sev1Defects} Severity 1 defects` });
+                if (current.riskScore > 0.6) lowlights.push({ type: 'risk', description: `Risk score at ${current.riskScore.toFixed(2)}` });
+                return lowlights;
+            }
+        }
+
+        // Notification system - console only to match original UI
+        function showNotification(message, type = 'success') {
+            // Only log to console, no visual notification
+            const prefix = type === 'error' ? '❌' : type === 'warning' ? '⚠️' : '✅';
+            console.log(`${prefix} ${message}`);
+        }
+
+        // Loading overlay - no-op functions to match original UI
+        function showLoading() {
+            // No visual loading indicator to match original UI
+        }
+
+        function hideLoading() {
+            // No visual loading indicator to match original UI
+        }
+
+        // Download JSON data
+        async function downloadJson(format = 'domain') {
+            showLoading();
+            try {
+                const response = await fetch(`${API_BASE}/json/download?format=${format}`);
+                if (!response.ok) throw new Error('Failed to download JSON');
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `proceed_portfolio_${format}_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showNotification(`JSON ${format} downloaded successfully`);
+            } catch (error) {
+                showNotification('Failed to download JSON: ' + error.message, 'error');
+                console.error('JSON download error:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Transform milestone data to add missing required fields
+        function transformMilestone(milestone) {
+            // Determine status badge class based on status text
+            let statusBadgeClass = 'badge-info';
+            if (milestone.status) {
+                const statusLower = milestone.status.toLowerCase();
+                if (statusLower.includes('on track')) {
+                    statusBadgeClass = 'badge-success';
+                } else if (statusLower.includes('delay') || statusLower.includes('blocked')) {
+                    statusBadgeClass = 'badge-danger';
+                } else if (statusLower.includes('at risk') || statusLower.includes('in progress')) {
+                    statusBadgeClass = 'badge-warning';
+                }
+            }
+
+            // Determine due date badge based on date
+            let dueDateBadge = 'badge-secondary';
+            if (milestone.dueDate) {
+                const dueDate = new Date(milestone.dueDate);
+                const today = new Date();
+                const daysUntilDue = Math.floor((dueDate - today) / (1000 * 60 * 60 * 24));
+
+                if (daysUntilDue < 0) {
+                    dueDateBadge = 'badge-danger'; // Overdue
+                } else if (daysUntilDue <= 7) {
+                    dueDateBadge = 'badge-warning'; // Due soon
+                } else if (daysUntilDue <= 30) {
+                    dueDateBadge = 'badge-info'; // Due this month
+                } else {
+                    dueDateBadge = 'badge-secondary'; // Future
+                }
+            }
+
+            // Generate workstream update from dependencies or status
+            let workstreamUpdate = milestone.dependencies ||
+                                   `${milestone.status} - ${milestone.project}` ||
+                                   'In progress';
+
+            return {
+                ...milestone,
+                dueDateBadge,
+                statusBadgeClass,
+                workstreamUpdate
+            };
+        }
+
+        // Handle JSON file upload
+        async function handleJsonUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.name.toLowerCase().endsWith('.json')) {
+                showNotification('Please select a valid JSON file', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            showLoading();
+
+            try {
+                // Read and parse the JSON file first to validate it
+                const fileText = await file.text();
+                let jsonData;
+
+                try {
+                    jsonData = JSON.parse(fileText);
+                } catch (parseError) {
+                    showNotification('Invalid JSON format: ' + parseError.message, 'error');
+                    return;
+                }
+
+                // Transform milestones table if it exists to add missing required fields
+                if (jsonData.milestonesTable && Array.isArray(jsonData.milestonesTable)) {
+                    console.log('Transforming milestones to add required fields...');
+                    jsonData.milestonesTable = jsonData.milestonesTable.map(transformMilestone);
+                }
+
+                // Detect format - check if it's domain format or view format
+                let format = 'domain';
+                if (jsonData.header && jsonData.statusTable) {
+                    // This looks like view format
+                    format = 'view';
+                } else if (jsonData.headers && jsonData.status) {
+                    // This is domain format
+                    format = 'domain';
+                } else if (jsonData.projects) {
+                    // Legacy format with projects array - convert to view format
+                    // Convert legacy format to view format
+                    jsonData = {
+                        header: {
+                            title: "PROCEED® Weekly Project Portfolio Updates",
+                            portfolio: "Enterprise Projects Portfolio",
+                            currentPeriod: new Date().toLocaleDateString(),
+                            reportDate: new Date().toLocaleDateString()
+                        },
+                        statusTable: jsonData.projects.map(p => ({
+                            project: p.name || p.project,
+                            statusClass: `status-${(p.status || 'amber').toLowerCase()}`,
+                            trendGlyph: '→',
+                            manager: p.manager || 'TBD',
+                            nextMilestone: p.nextMilestone || 'TBD'
+                        })),
+                        highlights: jsonData.projects.flatMap(p => p.highlights || []),
+                        lowlights: jsonData.projects.flatMap(p => p.lowlights || []),
+                        milestonesTable: jsonData.projects.flatMap(p => (p.milestones || []).map(m => ({
+                            project: p.name || p.project,
+                            milestone: m.milestone || m.name,
+                            owner: m.owner || 'TBD',
+                            dueDateBadge: m.dueDate || 'TBD',
+                            statusBadgeClass: 'status-pending',
+                            workstreamUpdate: m.update || ''
+                        })))
+                    };
+                    format = 'view';
+                }
+
+                // Show what we detected
+                console.log('Detected JSON format:', format);
+                console.log('Data structure:', Object.keys(jsonData));
+
+                // Update the dashboard immediately with the data
+                if (window.DashboardBinder && format === 'view') {
+                    window.DashboardBinder.render(jsonData);
+                    showNotification('Dashboard updated with JSON data', 'success');
+                }
+
+                // Convert to domain format if it's in view format
+                let uploadData = jsonData;
+                let uploadFormat = format;
+
+                // If it's view format, convert to domain format for backend
+                if (format === 'view' && window.convertViewToDomain) {
+                    uploadData = window.convertViewToDomain(jsonData);
+                    uploadFormat = 'domain';
+                    console.log('Converted view format to domain format for upload');
+                }
+
+                // Try to save to backend if available
+                const formData = new FormData();
+                formData.append('file', new Blob([JSON.stringify(uploadData)], { type: 'application/json' }), file.name);
+                formData.append('notes', 'Uploaded via dashboard');
+
+                try {
+                    // First try preview
+                    const previewResponse = await fetch(`${API_BASE}/json/upload?commit=false&format=${uploadFormat}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (previewResponse.ok) {
+                        const previewResult = await previewResponse.json();
+
+                        if (previewResult.ok && previewResult.preview) {
+                            // Update dashboard with preview
+                            if (window.DashboardBinder) {
+                                window.DashboardBinder.render(previewResult.preview);
+                            }
+
+                            // Show statistics
+                            const stats = previewResult.dataStats;
+                            if (stats) {
+                                showNotification(`JSON loaded: ${stats.projects} projects, ${stats.highlights} highlights, ${stats.milestones} milestones`, 'success');
+                            }
+
+                            // Ask user to confirm saving
+                            setTimeout(() => {
+                                if (confirm('Preview looks good. Save this data to the database?')) {
+                                    // Commit the changes
+                                    const commitFormData = new FormData();
+                                    commitFormData.append('file', new Blob([JSON.stringify(uploadData)], { type: 'application/json' }), file.name);
+                                    commitFormData.append('notes', 'Committed via dashboard');
+
+                                    fetch(`${API_BASE}/json/upload?commit=true&format=${uploadFormat}`, {
+                                        method: 'POST',
+                                        body: commitFormData
+                                    })
+                                    .then(response => response.json())
+                                    .then(commitResult => {
+                                        if (commitResult.ok) {
+                                            showNotification('JSON data saved to database!', 'success');
+                                            if (commitResult.versionId) {
+                                                console.log('Created version:', commitResult.versionId);
+                                            }
+                                        } else {
+                                            showNotification('Failed to save: ' + (commitResult.error || 'Unknown error'), 'error');
+                                        }
+                                    })
+                                    .catch(error => {
+                                        showNotification('Failed to save: ' + error.message, 'error');
+                                    });
+                                }
+                            }, 100);
+                        } else {
+                            showNotification('Preview failed: ' + (previewResult.error || 'Unknown error'), 'error');
+                        }
+                    } else {
+                        // Try to get error message
+                        const errorText = await previewResponse.text();
+                        console.error('Preview response:', errorText);
+                        showNotification('Backend preview failed, but data is loaded locally', 'warning');
+                    }
+                } catch (saveError) {
+                    // Backend might not be available, but data is loaded in UI
+                    console.log('Backend not available, data loaded locally only');
+                    showNotification('Data loaded locally (backend unavailable)', 'warning');
+                }
+
+            } catch (error) {
+                showNotification('Error processing JSON file: ' + error.message, 'error');
+                console.error('JSON upload error:', error);
+            } finally {
+                hideLoading();
+                event.target.value = ''; // Reset file input
+            }
+        }
+
+        // Download template
+        async function downloadTemplate() {
+            showLoading();
+            try {
+                const response = await fetch(`${API_BASE}/template`);
+                if (!response.ok) throw new Error('Failed to download template');
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `proceed_portfolio_template_${new Date().toISOString().split('T')[0]}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showNotification('Template downloaded successfully');
+            } catch (error) {
+                showNotification('Failed to download template: ' + error.message, 'error');
+                console.error('Download error:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Handle file upload
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showLoading();
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('notes', 'Uploaded via dashboard');
+
+            try {
+                // First, preview the upload
+                const previewResponse = await fetch(`${API_BASE}/upload?commit=false`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const contentType = previewResponse.headers.get('content-type');
+
+                // Check if response is an error report Excel file
+                if (contentType && contentType.includes('spreadsheet')) {
+                    // Got an error report Excel file
+                    const blob = await previewResponse.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'import-report.xlsx';
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+
+                    showNotification('Validation errors found. Check the downloaded report.', 'error');
+                    return;
+                }
+
+                // Check if response is JSON
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Unexpected response type from server');
+                }
+
+                const previewData = await previewResponse.json();
+
+                if (!previewData.ok) {
+                    const errorMessage = previewData.error?.message || previewData.error || 'Unknown error';
+                    showNotification('Upload failed: ' + errorMessage, 'error');
+                    return;
+                }
+
+                // Show warnings if any
+                if (previewData.warnings && previewData.warnings.length > 0) {
+                    showNotification(`Upload successful with ${previewData.warnings.length} warnings`, 'warning');
+                    console.log('Warnings:', previewData.warnings);
+                }
+
+                // Update the dashboard with preview data
+                if (window.DashboardBinder && previewData.preview) {
+                    window.DashboardBinder.render(previewData.preview);
+                    showNotification('Dashboard updated with Excel data', 'success');
+                }
+
+                // Ask user to confirm
+                setTimeout(() => {
+                    if (confirm('Preview looks good. Do you want to save this data to the database?')) {
+                        // Commit the changes
+                        const commitFormData = new FormData();
+                        commitFormData.append('file', file);
+                        commitFormData.append('notes', 'Committed via dashboard');
+
+                        fetch(`${API_BASE}/upload?commit=true`, {
+                            method: 'POST',
+                            body: commitFormData
+                        })
+                        .then(response => response.json())
+                        .then(commitData => {
+                            if (commitData.ok) {
+                                showNotification('Data saved successfully to database!', 'success');
+                                if (commitData.versionId) {
+                                    console.log('Version ID:', commitData.versionId);
+                                }
+                            } else {
+                                showNotification('Failed to save data', 'error');
+                            }
+                        })
+                        .catch(error => {
+                            showNotification('Failed to save: ' + error.message, 'error');
+                        });
+                    }
+                }, 100); // Small delay to ensure dashboard updates first
+
+            } catch (error) {
+                showNotification('Upload failed: ' + error.message, 'error');
+                console.error('Upload error:', error);
+            } finally {
+                hideLoading();
+                event.target.value = ''; // Reset file input
+            }
+        }
+
+        // Keyboard shortcuts for Excel/JSON controls
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Shift+E - Toggle Excel/JSON controls
+            if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+                e.preventDefault();
+                const controls = document.querySelector('.excel-controls');
+                controls.classList.toggle('visible');
+                console.log('Data controls:', controls.classList.contains('visible') ? 'visible' : 'hidden');
+            }
+
+            // Ctrl+Shift+J - Quick JSON download (domain format)
+            if (e.ctrlKey && e.shiftKey && e.key === 'J') {
+                e.preventDefault();
+                downloadJson('domain');
+            }
+        });
+
+        // Initialize evaluator and dashboard on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            const evaluator = new ProjectStatusEvaluator();
+
+            // Example: Evaluate FarEye project (runs in background)
+            const fareyeMetrics = {
+                spi: 0.95,
+                cpi: 0.98,
+                sev1Defects: 0,
+                sev2Defects: 3,
+                issues: 30,
+                riskScore: 0.6,
+                milestoneCompletion: 0.4
+            };
+
+            const evaluation = evaluator.evaluateProject(fareyeMetrics);
+            console.log('FarEye Status Evaluation:', evaluation);
+
+            // Initialize dashboard binding
+            if (window.DashboardBinder) {
+                await window.DashboardBinder.init();
+            }
+        });
+    </script>
+</body>
+</html>
