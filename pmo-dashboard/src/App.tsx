@@ -13,7 +13,6 @@ import { StatusTable } from './modules/status-table';
 import { HighlightsLowlights } from './modules/highlights-lowlights';
 import { MilestonesTable } from './modules/milestones-table';
 import { Navigation } from './modules/navigation';
-import { ExcelHandler } from './modules/excel-handler';
 
 // Import orchestrator and store
 import { dashboardOrchestrator } from './core/orchestrators/DashboardOrchestrator';
@@ -61,7 +60,7 @@ function App() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `portfolio_report_week_${state.currentData?.version.week_number}.xlsx`;
+      a.download = `portfolio_report_${state.currentData?.version.period_start}_${state.currentData?.version.period_end}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (error) {
@@ -88,6 +87,16 @@ function App() {
     setIsNavigating(true);
     try {
       const data = await navigationService.navigateToPrevious();
+      // Update navigation state based on new version
+      const versions = portfolioStore.getState().navigationState.availableVersions;
+      const newId = data.version.id;
+      const newIndex = versions.findIndex(v => v.id === newId);
+      portfolioStore.setNavigationState({
+        currentVersionId: newId,
+        isHistorical: newIndex > 0,
+        hasPrevious: newIndex < versions.length - 1,
+        hasNext: newIndex > 0,
+      });
       portfolioStore.setPortfolioData(data);
     } catch (error) {
       console.error('Navigation error:', error);
@@ -100,6 +109,15 @@ function App() {
     setIsNavigating(true);
     try {
       const data = await navigationService.navigateToNext();
+      const versions = portfolioStore.getState().navigationState.availableVersions;
+      const newId = data.version.id;
+      const newIndex = versions.findIndex(v => v.id === newId);
+      portfolioStore.setNavigationState({
+        currentVersionId: newId,
+        isHistorical: newIndex > 0,
+        hasPrevious: newIndex < versions.length - 1,
+        hasNext: newIndex > 0,
+      });
       portfolioStore.setPortfolioData(data);
     } catch (error) {
       console.error('Navigation error:', error);
@@ -112,6 +130,15 @@ function App() {
     setIsNavigating(true);
     try {
       const data = await navigationService.navigateToLatest();
+      const versions = portfolioStore.getState().navigationState.availableVersions;
+      const newId = data.version.id;
+      const newIndex = versions.findIndex(v => v.id === newId);
+      portfolioStore.setNavigationState({
+        currentVersionId: newId,
+        isHistorical: newIndex > 0,
+        hasPrevious: newIndex < versions.length - 1,
+        hasNext: newIndex > 0,
+      });
       portfolioStore.setPortfolioData(data);
     } catch (error) {
       console.error('Navigation error:', error);
@@ -120,9 +147,17 @@ function App() {
     }
   };
 
-  const handleDataImport = (data: any) => {
-    portfolioStore.setPortfolioData(data);
+  const handleSelectVersion = async (versionId: string) => {
+    setIsNavigating(true);
+    try {
+      await dashboardOrchestrator.navigateToVersion(versionId);
+    } catch (error) {
+      console.error('Navigation select error:', error);
+    } finally {
+      setIsNavigating(false);
+    }
   };
+
 
   // Show loading overlay while initializing
   if (!isInitialized && state.isLoading) {
@@ -137,9 +172,8 @@ function App() {
   }
 
   // Get navigation state
-  const currentWeek = state.currentData?.version.week_number || 1;
   const currentPeriod = state.currentData ?
-    `${new Date(state.currentData.version.period_start).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} - ${new Date(state.currentData.version.period_end).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` :
+    `${state.currentData.version.period_start} - ${state.currentData.version.period_end}` :
     'Loading...';
 
   const canNavigatePrevious = state.navigationState.availableVersions.findIndex(v => v.id === state.navigationState.currentVersionId) < state.navigationState.availableVersions.length - 1;
@@ -150,28 +184,23 @@ function App() {
     <>
       {/* Navigation Panel */}
       <Navigation
-        currentWeek={currentWeek}
         currentPeriod={currentPeriod}
         onNavigatePrevious={handleNavigatePrevious}
         onNavigateNext={handleNavigateNext}
         onNavigateLatest={handleNavigateLatest}
+        onSelectVersion={handleSelectVersion}
         canNavigatePrevious={canNavigatePrevious}
         canNavigateNext={canNavigateNext}
         isLatest={isLatest}
         isLoading={isNavigating}
+        versions={state.navigationState.availableVersions}
       />
 
       <div className="container">
         <PMOHeader />
 
-        {/* Excel Handler positioned in header */}
+        {/* Header with Excel controls (Ctrl+Shift+E) */}
         <div style={{ position: 'relative' }}>
-          <ExcelHandler
-            onDataImport={handleDataImport}
-            currentData={state.currentData!}
-            isVisible={true}
-          />
-
           <DashboardHeader
             onExcelUpload={handleExcelUpload}
             onExcelDownload={handleExcelDownload}
@@ -181,7 +210,7 @@ function App() {
 
         <div className="content">
           <section className="section">
-            <h2 className="section-title">Portfolio Projects Status</h2>
+            <h2 className="section-title">Projects Status</h2>
             <StatusTable />
           </section>
 
@@ -206,10 +235,7 @@ function App() {
         <div className="footer">
           <p>
             <span className="brand-mark">PROCEED®</span>
-            Portfolio Management Office | Weekly Status Update | {currentPeriod}
-          </p>
-          <p style={{ marginTop: '10px', fontSize: '11px', opacity: 0.8 }}>
-            Version 1.0.0 | Generated with precision and governance excellence
+            Project Management Office | Weekly Status Update | {currentPeriod}
           </p>
         </div>
       </div>

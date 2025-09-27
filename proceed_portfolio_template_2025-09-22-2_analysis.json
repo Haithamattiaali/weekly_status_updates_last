@@ -1,0 +1,415 @@
+{
+  "file": "/Volumes/H SSD/my_apps/weekly_reports/proceed_portfolio_template_2025-09-22-2.xlsx",
+  "sheets": {
+    "HEADERS": {
+      "name": "HEADERS",
+      "rows": 10,
+      "columns": [
+        "Key",
+        "Value"
+      ],
+      "column_types": {
+        "Key": "object",
+        "Value": "object"
+      },
+      "sample_data": {
+        "Key": "portfolio",
+        "Value": "Enterprise Projects"
+      },
+      "null_counts": {
+        "Key": 0,
+        "Value": 0
+      },
+      "unique_values": {
+        "Key": [
+          "portfolio",
+          "currentPeriodStart",
+          "currentPeriodEnd",
+          "section_portfolioStatus",
+          "section_highlightsLowlights",
+          "section_keyMilestones",
+          "th_Project",
+          "th_Status",
+          "th_ProjectManager",
+          "th_NextMilestone"
+        ],
+        "Value": [
+          "Enterprise Projects",
+          "2025-09-18",
+          "2025-10-03",
+          "Portfolio Projects Status",
+          "Consolidated Highlights & Lowlights (All Projects)",
+          "Key Milestones by Project",
+          "Project",
+          "Status",
+          "Project Manager",
+          "Next Milestone"
+        ]
+      }
+    },
+    "STATUS": {
+      "name": "STATUS",
+      "rows": 5,
+      "columns": [
+        "project",
+        "statusColor",
+        "trend",
+        "manager",
+        "nextMilestone",
+        "order"
+      ],
+      "column_types": {
+        "project": "object",
+        "statusColor": "object",
+        "trend": "object",
+        "manager": "object",
+        "nextMilestone": "object",
+        "order": "int64"
+      },
+      "sample_data": {
+        "project": "FarEye B2B Transportation",
+        "statusColor": "amber",
+        "trend": "down",
+        "manager": "Syed Zeeshan Mustafa",
+        "nextMilestone": "UAT Completion (Sept 30)",
+        "order": "1"
+      },
+      "null_counts": {
+        "project": 0,
+        "statusColor": 0,
+        "trend": 0,
+        "manager": 0,
+        "nextMilestone": 0,
+        "order": 0
+      },
+      "unique_values": {
+        "project": [
+          "FarEye B2B Transportation",
+          "Warehouse Automation Ph2",
+          "Digital Transformation",
+          "Customer Portal Upgrade",
+          "Supply Chain Optimization"
+        ],
+        "statusColor": [
+          "amber",
+          "green",
+          "red"
+        ],
+        "trend": [
+          "down",
+          "up",
+          "flat"
+        ],
+        "manager": [
+          "Syed Zeeshan Mustafa",
+          "Ahmed Al-Rahman",
+          "Sarah Mitchell",
+          "John Davies",
+          "Maria Rodriguez"
+        ],
+        "nextMilestone": [
+          "UAT Completion (Sept 30)",
+          "Integration Testing (Sept 25)",
+          "Platform Selection (Delayed)",
+          "Beta Release (Oct 5)",
+          "Pilot Launch (Oct 1)"
+        ],
+        "order": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      }
+    },
+    "HIGHLIGHTS": {
+      "name": "HIGHLIGHTS",
+      "rows": 5,
+      "columns": [
+        "project",
+        "description",
+        "order"
+      ],
+      "column_types": {
+        "project": "object",
+        "description": "object",
+        "order": "int64"
+      },
+      "sample_data": {
+        "project": "FarEye",
+        "description": "Sprint 1 demo completed successfully with core B2B functionalities",
+        "order": "1"
+      },
+      "null_counts": {
+        "project": 0,
+        "description": 0,
+        "order": 0
+      },
+      "unique_values": {
+        "project": [
+          "FarEye",
+          "Warehouse",
+          "Supply Chain",
+          "Digital",
+          "Portal"
+        ],
+        "description": [
+          "Sprint 1 demo completed successfully with core B2B functionalities",
+          "Ahead of schedule by 5% with 8% cost savings achieved",
+          "Risk mitigation completed, all high risks retired",
+          "Vendor contract renegotiated saving 12% on licensing",
+          "User acceptance testing achieved 85% positive feedback"
+        ],
+        "order": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      }
+    },
+    "LOWLIGHTS": {
+      "name": "LOWLIGHTS",
+      "rows": 5,
+      "columns": [
+        "project",
+        "description",
+        "order"
+      ],
+      "column_types": {
+        "project": "object",
+        "description": "object",
+        "order": "int64"
+      },
+      "sample_data": {
+        "project": "FarEye",
+        "description": "30+ UAT issues pending classification, impacting timeline",
+        "order": "1"
+      },
+      "null_counts": {
+        "project": 0,
+        "description": 0,
+        "order": 0
+      },
+      "unique_values": {
+        "project": [
+          "FarEye",
+          "Digital",
+          "Portal"
+        ],
+        "description": [
+          "30+ UAT issues pending classification, impacting timeline",
+          "Critical path slipped 15%, escalation required",
+          "3 key positions unfilled, creating resource gap",
+          "Security vulnerability identified, patch required",
+          "API bulk processing limitation impacting integration"
+        ],
+        "order": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      }
+    },
+    "MILESTONES": {
+      "name": "MILESTONES",
+      "rows": 16,
+      "columns": [
+        "project",
+        "milestone",
+        "owner",
+        "dueDate",
+        "statusBadge",
+        "workstreamUpdate",
+        "order"
+      ],
+      "column_types": {
+        "project": "object",
+        "milestone": "object",
+        "owner": "object",
+        "dueDate": "object",
+        "statusBadge": "object",
+        "workstreamUpdate": "object",
+        "order": "int64"
+      },
+      "sample_data": {
+        "project": "Digital Trans",
+        "milestone": "Requirements",
+        "owner": "Business Team",
+        "dueDate": "2025-10-01",
+        "statusBadge": "Completed",
+        "workstreamUpdate": "All business requirements documented and signed off",
+        "order": "9"
+      },
+      "null_counts": {
+        "project": 0,
+        "milestone": 0,
+        "owner": 0,
+        "dueDate": 0,
+        "statusBadge": 0,
+        "workstreamUpdate": 0,
+        "order": 0
+      },
+      "unique_values": {
+        "project": [
+          "Digital Trans",
+          "FarEye B2B",
+          "Portal Upgrade",
+          "Warehouse Auto"
+        ],
+        "milestone": "16 unique values",
+        "owner": "15 unique values",
+        "dueDate": "16 unique values",
+        "statusBadge": [
+          "Completed",
+          "At Risk",
+          "Pending",
+          "In Progress",
+          "75%",
+          "80%",
+          "60%"
+        ],
+        "workstreamUpdate": "16 unique values",
+        "order": "16 unique values"
+      }
+    },
+    "METRICS": {
+      "name": "METRICS",
+      "rows": 9,
+      "columns": [
+        "project",
+        "spi",
+        "cpi",
+        "sev1Defects",
+        "sev2Defects",
+        "issues",
+        "riskScore",
+        "milestoneCompletion"
+      ],
+      "column_types": {
+        "project": "object",
+        "spi": "float64",
+        "cpi": "float64",
+        "sev1Defects": "float64",
+        "sev2Defects": "float64",
+        "issues": "float64",
+        "riskScore": "float64",
+        "milestoneCompletion": "float64"
+      },
+      "sample_data": {
+        "project": "FarEye B2B Transportation",
+        "spi": "0.95",
+        "cpi": "0.98",
+        "sev1Defects": "0.0",
+        "sev2Defects": "3.0",
+        "issues": "30.0",
+        "riskScore": "0.6",
+        "milestoneCompletion": "0.4"
+      },
+      "null_counts": {
+        "project": 3,
+        "spi": 4,
+        "cpi": 4,
+        "sev1Defects": 4,
+        "sev2Defects": 4,
+        "issues": 4,
+        "riskScore": 4,
+        "milestoneCompletion": 4
+      },
+      "unique_values": {
+        "project": [
+          "FarEye B2B Transportation",
+          "Warehouse Automation Ph2",
+          "Digital Transformation",
+          "Customer Portal Upgrade",
+          "Supply Chain Optimization",
+          "Note: When METRICS sheet is provided, status colors can be automatically calculated"
+        ],
+        "spi": [
+          "0.95",
+          "1.05",
+          "0.85",
+          "0.98",
+          "1.02"
+        ],
+        "cpi": [
+          "0.98",
+          "1.08",
+          "0.88",
+          "1.02",
+          "1.0"
+        ],
+        "sev1Defects": [
+          "0.0"
+        ],
+        "sev2Defects": [
+          "3.0",
+          "0.0",
+          "5.0",
+          "1.0"
+        ],
+        "issues": [
+          "30.0",
+          "2.0",
+          "45.0",
+          "8.0",
+          "5.0"
+        ],
+        "riskScore": [
+          "0.6",
+          "0.1",
+          "0.8",
+          "0.4",
+          "0.2"
+        ],
+        "milestoneCompletion": [
+          "0.4",
+          "0.75",
+          "0.25",
+          "0.6",
+          "0.8"
+        ]
+      }
+    },
+    "LOOKUPS": {
+      "name": "LOOKUPS",
+      "rows": 24,
+      "columns": [
+        "key",
+        "value"
+      ],
+      "column_types": {
+        "key": "object",
+        "value": "object"
+      },
+      "sample_data": {
+        "key": "statusColor",
+        "value": "green"
+      },
+      "null_counts": {
+        "key": 5,
+        "value": 6
+      },
+      "unique_values": {
+        "key": "12 unique values",
+        "value": "16 unique values"
+      }
+    }
+  },
+  "summary": {
+    "total_sheets": 7,
+    "sheet_names": [
+      "HEADERS",
+      "STATUS",
+      "HIGHLIGHTS",
+      "LOWLIGHTS",
+      "MILESTONES",
+      "METRICS",
+      "LOOKUPS"
+    ]
+  }
+}

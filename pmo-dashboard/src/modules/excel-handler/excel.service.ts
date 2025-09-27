@@ -6,6 +6,7 @@
 import * as XLSX from 'xlsx';
 import { IExcelData, IProjectData, IMilestoneData } from './contracts';
 import { IPortfolioData, IProjectStatus, IHighlight, ILowlight, IMilestone } from '../../core/contracts/IPortfolioData';
+import { parseExcelDate, toISODate } from '../../utils/dateHelpers';
 
 export class ExcelService {
   /**
@@ -82,8 +83,9 @@ export class ExcelService {
     const headersData = [
       ['Key', 'Value'],
       ['portfolio', 'Enterprise Projects'],
-      ['currentPeriodStart', 'Sept 11'],
-      ['currentPeriodEnd', 'Sept 17, 2025'],
+      // Use ISO 8601 dates to avoid parsing issues
+      ['currentPeriodStart', '2025-09-11'],
+      ['currentPeriodEnd', '2025-09-17'],
     ];
     const headersSheet = XLSX.utils.aoa_to_sheet(headersData);
     XLSX.utils.book_append_sheet(wb, headersSheet, 'HEADERS');
@@ -121,10 +123,11 @@ export class ExcelService {
     // MILESTONES sheet
     const milestonesData = [
       ['project', 'milestone', 'owner', 'dueDate', 'statusBadge', 'workstreamUpdate', 'order'],
-      ['Digital Trans', 'Requirements', 'Business Team', '15-Aug', 'Completed', 'All business requirements documented and signed off', 1],
-      ['Digital Trans', 'Platform Selection', 'Architecture', '01-Sep', 'At Risk', 'Vendor delivery issues. Executive escalation required', 2],
-      ['FarEye B2B', 'UAT Completion', 'Zeeshan Mustafa', '30-Sep', 'In Progress', 'Testing 60% complete, 30 issues identified', 3],
-      ['Warehouse', 'Integration Testing', 'Ahmed Al-Rahman', '25-Sep', 'On Track', 'Environment setup complete, testing to begin', 4],
+      // Use ISO dates here too
+      ['Digital Trans', 'Requirements', 'Business Team', '2025-08-15', 'Completed', 'All business requirements documented and signed off', 1],
+      ['Digital Trans', 'Platform Selection', 'Architecture', '2025-09-01', 'At Risk', 'Vendor delivery issues. Executive escalation required', 2],
+      ['FarEye B2B', 'UAT Completion', 'Zeeshan Mustafa', '2025-09-30', 'In Progress', 'Testing 60% complete, 30 issues identified', 3],
+      ['Warehouse', 'Integration Testing', 'Ahmed Al-Rahman', '2025-09-25', 'On Track', 'Environment setup complete, testing to begin', 4],
     ];
     const milestonesSheet = XLSX.utils.aoa_to_sheet(milestonesData);
     XLSX.utils.book_append_sheet(wb, milestonesSheet, 'MILESTONES');
@@ -482,7 +485,8 @@ export class ExcelService {
       project_name: milestone.project,
       milestone_name: milestone.milestone,
       owner: milestone.owner,
-      due_date: milestone.dueDate ? new Date(milestone.dueDate).toISOString() : undefined,
+      // Store as ISO date-only string for consistency
+      due_date: milestone.dueDate ? parseExcelDate(milestone.dueDate, 'Milestone Due Date') : undefined,
       status: milestone.status,
       workstream_update: milestone.workstreamUpdate,
       dependencies: '',
@@ -490,24 +494,23 @@ export class ExcelService {
       updated_at: currentDate,
     }));
 
-    // Extract period information from headers
-    const periodStart = headers.currentPeriodStart ?
-      new Date(headers.currentPeriodStart + ', ' + new Date().getFullYear()).toISOString() :
-      currentDate;
-    const periodEnd = headers.currentPeriodEnd ?
-      new Date(headers.currentPeriodEnd).toISOString() :
-      currentDate;
+    // Extract period information from headers using ISO parsing
+    const headerStart = headers.currentPeriodStart || headers.periodStart || headers['Period Start'] || headers['Report Period Start'];
+    const headerEnd = headers.currentPeriodEnd || headers.periodEnd || headers['Period End'] || headers['Report Period End'];
+
+    const periodStart = headerStart ? parseExcelDate(headerStart, 'Period Start') : toISODate(currentDate);
+    const periodEnd = headerEnd ? parseExcelDate(headerEnd, 'Period End') : toISODate(currentDate);
 
     return {
       version: {
         id: 'import',
-        week_number: new Date().getWeek(),
-        year: new Date().getFullYear(),
         period_start: periodStart,
         period_end: periodEnd,
         created_at: currentDate,
         updated_at: currentDate,
         created_by: 'Excel Import',
+        portfolio_name: headers.portfolio || 'Enterprise Projects',
+        update_number: 1,
         notes: headers.portfolio ? `Portfolio: ${headers.portfolio}` : 'Imported from Excel',
       },
       projectStatuses,
@@ -578,13 +581,13 @@ export class ExcelService {
     return {
       version: {
         id: 'import',
-        week_number: new Date().getWeek(),
-        year: new Date().getFullYear(),
         period_start: currentDate,
         period_end: currentDate,
         created_at: currentDate,
         updated_at: currentDate,
         created_by: 'Excel Import',
+        portfolio_name: 'Enterprise Projects',
+        update_number: 1,
         notes: 'Imported from Excel',
       },
       projectStatuses,
@@ -594,18 +597,3 @@ export class ExcelService {
     };
   }
 }
-
-// Add getWeek method to Date prototype
-declare global {
-  interface Date {
-    getWeek(): number;
-  }
-}
-
-Date.prototype.getWeek = function(): number {
-  const d = new Date(Date.UTC(this.getFullYear(), this.getMonth(), this.getDate()));
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
-};

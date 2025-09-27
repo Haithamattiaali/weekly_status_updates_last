@@ -9,6 +9,8 @@ import styles from './styles.module.css';
 import { PeriodDisplay } from './PeriodDisplay';
 import { ReportMetadata } from './ReportMetadata';
 import { portfolioStore, IPortfolioStore } from '../../core/state/PortfolioStore';
+import { offlineStorage } from '../../services/offline-storage.service';
+import { dashboardOrchestrator } from '../../core/orchestrators/DashboardOrchestrator';
 
 interface DashboardHeaderProps {
   onExcelUpload?: (file: File) => void;
@@ -55,15 +57,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
   return (
     <div className={styles.header}>
-      {/* Excel controls (hidden by default) */}
+      {/* Excel controls (hidden by default, toggled with Ctrl+Shift+E) */}
       <div className={`${styles.excelControls} ${showExcelControls ? styles.visible : ''}`}>
-        <button className={styles.excelBtn} onClick={onTemplateDownload}>
-          📥 Excel Template
-        </button>
-        <button className={styles.excelBtn} onClick={onExcelDownload}>
-          📤 Export Data
-        </button>
-        <label className={styles.excelBtn}>
+        <label className={styles.excelBtn} title="Upload Excel (.xlsx)">
           📤 Upload Excel
           <input
             type="file"
@@ -72,27 +68,65 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             onChange={handleFileUpload}
           />
         </label>
+        <button className={styles.excelBtn} onClick={onExcelDownload} title="Export current data as Excel">
+          📤 Export Data
+        </button>
+        <button className={styles.excelBtn} onClick={onTemplateDownload} title="Download Excel Template">
+          📥 Excel Template
+        </button>
+        <button
+          className={styles.excelBtn}
+          onClick={() => {
+            if (window.confirm('Clear all local uploads and cached data? This cannot be undone.')) {
+              try {
+                offlineStorage.clearAll();
+                // Reinitialize dashboard cleanly
+                dashboardOrchestrator.initializeDashboard();
+              } catch (e) {
+                console.error('Failed to clear local data', e);
+              }
+            }
+          }}
+          title="Clear local cache/uploads"
+        >
+          🗑️ Clear Local Data
+        </button>
+        <button
+          className={styles.excelBtn}
+          onClick={async () => {
+            try {
+              await dashboardOrchestrator.initializeDashboard();
+              console.log('Reindexed uploads from storage');
+            } catch (e) {
+              console.error('Failed to reindex uploads', e);
+            }
+          }}
+          title="Rebuild navigation from storage"
+        >
+          ♻️ Reindex Uploads
+        </button>
       </div>
 
       <div className={styles.headerTop}>
         <h1>Weekly Project Portfolio Status Report</h1>
         <div className={styles.headerSubtitle}>
-          {version?.portfolio_name || 'Enterprise Projects Portfolio'} - PMO Governance
+          {(version?.portfolio_name || 'Enterprise Projects')} - PMO
         </div>
       </div>
 
       <PeriodDisplay
         periodStart={version?.period_start}
         periodEnd={version?.period_end}
-        weekNumber={version?.week_number}
         isHistorical={navigationState.isHistorical}
       />
 
       <ReportMetadata
-        reportDate={version?.report_date}
+        reportDate={version?.created_at}
         updateNumber={version?.update_number}
         isLatest={!navigationState.isHistorical}
       />
+
+      {/* End Excel controls */}
     </div>
   );
 };

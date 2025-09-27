@@ -1,45 +1,27 @@
 /**
  * Period Display Component
- * Shows the report period dates and week information
+ * Shows the report period dates in ISO format
  */
 
 import React from 'react';
-import { format } from 'date-fns';
+import { formatDateRange } from '../../utils/dateHelpers';
 import styles from './styles.module.css';
 
 interface PeriodDisplayProps {
   periodStart?: string | Date;
   periodEnd?: string | Date;
-  weekNumber?: number;
   isHistorical?: boolean;
 }
 
 export const PeriodDisplay: React.FC<PeriodDisplayProps> = ({
   periodStart,
   periodEnd,
-  weekNumber,
   isHistorical,
 }) => {
-  const formatDateRange = () => {
-    if (!periodStart || !periodEnd) {
-      return 'Loading...';
-    }
-
-    const startDate = typeof periodStart === 'string' ? new Date(periodStart) : periodStart;
-    const endDate = typeof periodEnd === 'string' ? new Date(periodEnd) : periodEnd;
-
-    const startMonth = format(startDate, 'MMMM');
-    const endMonth = format(endDate, 'MMMM');
-    const startDay = format(startDate, 'd');
-    const endDay = format(endDate, 'd');
-    const year = format(endDate, 'yyyy');
-
-    if (startMonth === endMonth) {
-      return `${startMonth} ${startDay} - ${endDay}, ${year}`;
-    } else {
-      return `${startMonth} ${startDay} - ${endMonth} ${endDay}, ${year}`;
-    }
+  const formatDateRangeDisplay = () => {
+    return formatDateRange(periodStart, periodEnd);
   };
+
 
   return (
     <div className={styles.periodDisplay}>
@@ -53,10 +35,7 @@ export const PeriodDisplay: React.FC<PeriodDisplayProps> = ({
           <div className={styles.periodLabel}>
             {isHistorical ? 'Historical Period' : 'Currently Viewing'}
           </div>
-          <div className={styles.periodDates}>{formatDateRange()}</div>
-          <div className={styles.periodWeek}>
-            Week {weekNumber || 0} of {periodEnd ? format(typeof periodEnd === 'string' ? new Date(periodEnd) : periodEnd, 'yyyy') : new Date().getFullYear()}
-          </div>
+          <div className={styles.periodDates}>{formatDateRangeDisplay()}</div>
         </div>
       </div>
     </div>

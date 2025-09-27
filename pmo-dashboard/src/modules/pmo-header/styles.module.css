@@ -4,6 +4,8 @@
  */
 
 .pmoHeader {
+  /* Solid fallback ensures instant paint before gradient */
+  background-color: #9e1f63;
   background: linear-gradient(135deg, #9e1f63 0%, #721548 100%);
   padding: 16px 30px;
   border-bottom: 3px solid rgba(255, 255, 255, 0.1);

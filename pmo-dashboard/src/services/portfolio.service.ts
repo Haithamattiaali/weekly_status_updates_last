@@ -24,8 +24,21 @@ export class PortfolioService {
   async getCurrentVersion(): Promise<IPortfolioData> {
     // Use offline storage if Supabase is not configured
     if (!isSupabaseConfigured()) {
-      const offlineData = offlineStorage.getCurrentPortfolio();
-      return offlineData || mockPortfolioData;
+      // Prefer the latest user-uploaded version if available
+      const versions = offlineStorage.getVersions();
+      const userVersions = versions.filter(v => (v.created_by || '').toLowerCase() !== 'system');
+      const latest = (userVersions.length > 0 ? userVersions : versions).slice(-1)[0];
+      if (latest) {
+        return {
+          version: latest,
+          projectStatuses: offlineStorage.getProjectStatuses(latest.id),
+          highlights: offlineStorage.getHighlights(latest.id),
+          lowlights: offlineStorage.getLowlights(latest.id),
+          milestones: offlineStorage.getMilestones(latest.id),
+        };
+      }
+      // As a final fallback, return mock data to avoid app breakage on first run
+      return mockPortfolioData;
     }
 
     try {
@@ -70,7 +83,12 @@ export class PortfolioService {
   async getVersionHistory(limit: number = 10): Promise<IPortfolioVersion[]> {
     if (!isSupabaseConfigured()) {
       const versions = offlineStorage.getVersions();
-      return versions.slice(0, limit);
+      // Hide system-seeded default if user uploads exist
+      const hasUser = versions.some(v => (v.created_by || '').toLowerCase() !== 'system');
+      const filtered = hasUser ? versions.filter(v => (v.created_by || '').toLowerCase() !== 'system') : versions;
+      // Ensure latest first; offline storage appends new versions
+      const ordered = filtered.slice().reverse();
+      return ordered.slice(0, limit);
     }
 
     try {
@@ -115,12 +133,10 @@ export class PortfolioService {
       const { data: newVersion, error: versionError } = await supabase!
         .from('portfolio_versions')
         .insert({
-          week_number: parsedData.metadata['Week Number'],
-          period_start: new Date(parsedData.metadata['Report Period Start']),
-          period_end: new Date(parsedData.metadata['Report Period End']),
-          report_date: new Date(parsedData.metadata['Report Date']),
+          period_start: parsedData.metadata['Period Start'],
+          period_end: parsedData.metadata['Period End'],
           update_number: parsedData.metadata['Update Number'],
-          portfolio_name: 'Enterprise Projects Portfolio',
+          portfolio_name: 'Enterprise Projects',
         })
         .select()
         .single();
@@ -178,7 +194,7 @@ export class PortfolioService {
             project: m['Project'],
             milestone: m['Milestone'],
             owner: m['Owner'],
-            due_date: new Date(m['Due Date']),
+            due_date: m['Due Date'],
             status: m['Status'] as any,
             workstream_update: m['Workstream Update'],
           }))
@@ -203,11 +219,9 @@ export class PortfolioService {
   private async createVersionFromExcelOffline(parsedData: IExcelTemplateStructure): Promise<IPortfolioData> {
     // Create new version
     const newVersion = offlineStorage.createNewVersion({
-      portfolio_name: 'Enterprise Projects Portfolio',
-      week_number: parsedData.metadata['Week Number'],
-      period_start: parsedData.metadata['Report Period Start'],
-      period_end: parsedData.metadata['Report Period End'],
-      report_date: parsedData.metadata['Report Date'] || new Date().toISOString(),
+      portfolio_name: 'Enterprise Projects',
+      period_start: parsedData.metadata['Period Start'],
+      period_end: parsedData.metadata['Period End'],
       update_number: parsedData.metadata['Update Number'],
     });
 
@@ -292,10 +306,8 @@ export class PortfolioService {
         'Workstream Update': m.workstream_update || '',
       })),
       metadata: {
-        'Report Period Start': typeof data.version.period_start === 'string' ? data.version.period_start : (data.version.period_start as any).toISOString().split('T')[0],
-        'Report Period End': typeof data.version.period_end === 'string' ? data.version.period_end : (data.version.period_end as any).toISOString().split('T')[0],
-        'Week Number': data.version.week_number,
-        'Report Date': data.version.report_date ? (typeof data.version.report_date === 'string' ? data.version.report_date : (data.version.report_date as any).toISOString().split('T')[0]) : new Date().toISOString().split('T')[0],
+        'Period Start': typeof data.version.period_start === 'string' ? data.version.period_start : (data.version.period_start as any).toISOString().split('T')[0],
+        'Period End': typeof data.version.period_end === 'string' ? data.version.period_end : (data.version.period_end as any).toISOString().split('T')[0],
         'Update Number': data.version.update_number || 1,
       },
     };

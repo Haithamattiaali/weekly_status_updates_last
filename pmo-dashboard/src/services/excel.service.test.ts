@@ -107,14 +107,12 @@ describe('ExcelService Date Parser', () => {
       });
 
       // Check metadata dates
-      expect(result.metadata['Report Period Start']).toBeTruthy();
-      expect(result.metadata['Report Period End']).toBeTruthy();
-      expect(result.metadata['Report Date']).toBeTruthy();
+      expect(result.metadata['Period Start']).toBeTruthy();
+      expect(result.metadata['Period End']).toBeTruthy();
 
       console.log('Metadata dates:', {
-        start: result.metadata['Report Period Start'],
-        end: result.metadata['Report Period End'],
-        report: result.metadata['Report Date'],
+        start: result.metadata['Period Start'],
+        end: result.metadata['Period End'],
       });
     });
   });

@@ -7,6 +7,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { IMilestonesTableProps, IStatusBadgeProps, MilestoneStatus } from './contracts';
 import { IMilestone } from '../../core/contracts/IPortfolioData';
+import { formatDate } from '../../utils/dateHelpers';
 
 const Table = styled.table`
   width: 100%;
@@ -152,16 +153,12 @@ const LoadingSkeleton = styled.div`
   }
 `;
 
-const formatDate = (dateString: string | Date | undefined): string => {
+const formatDateDisplay = (dateString: string | Date | undefined): string => {
   if (!dateString) return 'TBD';
 
   try {
-    const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+    // Use the centralized ISO format date helper
+    return formatDate(dateString);
   } catch {
     return 'TBD';
   }
@@ -173,6 +170,16 @@ const getStatusFromString = (status?: string): MilestoneStatus => {
   const statusLower = status.toLowerCase();
   if (statusLower.includes('completed') || statusLower.includes('done')) {
     return 'completed';
+  }
+  // Treat numeric percentages as in-progress
+  if (/\b\d{1,3}\s?%\b/.test(status) || /\b\d{1,3}\b/.test(statusLower)) {
+    return 'in-progress';
+  }
+  if (statusLower.includes('on track')) {
+    return 'in-progress';
+  }
+  if (statusLower.includes('at risk')) {
+    return 'in-progress';
   }
   if (statusLower.includes('progress') || statusLower.includes('ongoing')) {
     return 'in-progress';
@@ -214,7 +221,6 @@ export const MilestonesTable: React.FC<IMilestonesTableProps> = ({
       }
       groups[project].push(milestone);
     });
-
     return groups;
   }, [milestones]);
 
@@ -236,7 +242,7 @@ export const MilestonesTable: React.FC<IMilestonesTableProps> = ({
         <LoadingState />
       ) : (
         <TBody data-bind="milestonesTableBody">
-          {milestones.length > 0 ? (
+          {Object.entries(groupedMilestones).length > 0 ? (
             Object.entries(groupedMilestones).map(([project, projectMilestones]) =>
               projectMilestones.map((milestone, index) => (
                 <tr key={`milestone-${milestone.id || `${project}-${index}`}`}>
@@ -250,7 +256,7 @@ export const MilestonesTable: React.FC<IMilestonesTableProps> = ({
                   </TD>
                   <TD>{milestone.owner || 'Unassigned'}</TD>
                   <TD>
-                    <DateBadge>{formatDate(milestone.due_date)}</DateBadge>
+                    <DateBadge>{formatDateDisplay(milestone.due_date)}</DateBadge>
                   </TD>
                   <TD>
                     <StatusBadgeComponent

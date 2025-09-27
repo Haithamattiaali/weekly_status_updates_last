@@ -36,7 +36,6 @@ export class DashboardOrchestrator {
       // Update navigation state
       portfolioStore.setNavigationState({
         currentVersionId: currentVersion.version.id,
-        currentWeek: currentVersion.version.week_number,
         isHistorical: false,
         availableVersions: versionHistory,
         hasPrevious: versionHistory.length > 1,
@@ -76,28 +75,21 @@ export class DashboardOrchestrator {
   }
 
   /**
-   * Navigate to a specific week
+   * Navigate to a specific version by ID
    */
-  async navigateToWeek(weekNumber: number): Promise<void> {
+  async navigateToVersion(versionId: string): Promise<void> {
     try {
       portfolioStore.setLoading(true);
 
-      // Find version for the specified week
-      const versions = portfolioStore.getState().navigationState.availableVersions;
-      const targetVersion = versions.find(v => v.week_number === weekNumber);
-
-      if (!targetVersion) {
-        throw new Error(`No data available for week ${weekNumber}`);
-      }
-
       // Load version data
-      const versionData = await this.navigationService.loadVersion(targetVersion.id);
+      const versionData = await this.navigationService.loadVersion(versionId);
 
       // Update state
-      const currentVersionIndex = versions.findIndex(v => v.id === targetVersion.id);
+      const versions = portfolioStore.getState().navigationState.availableVersions;
+      const currentVersionIndex = versions.findIndex(v => v.id === versionId);
+
       portfolioStore.setNavigationState({
-        currentVersionId: targetVersion.id,
-        currentWeek: targetVersion.week_number,
+        currentVersionId: versionId,
         isHistorical: currentVersionIndex > 0,
         hasPrevious: currentVersionIndex < versions.length - 1,
         hasNext: currentVersionIndex > 0,
@@ -106,7 +98,7 @@ export class DashboardOrchestrator {
       portfolioStore.setPortfolioData(versionData);
       portfolioStore.setLoading(false);
     } catch (error) {
-      console.error('Failed to navigate to week:', error);
+      console.error('Failed to navigate to version:', error);
       portfolioStore.setError(error instanceof Error ? error.message : 'Navigation failed');
     }
   }

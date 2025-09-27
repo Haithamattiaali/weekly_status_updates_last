@@ -1,10 +1,10 @@
 /**
  * Report Metadata Component
- * Shows report generation date, update number, and status
+ * Shows report generation date in ISO format, update number, and status
  */
 
 import React from 'react';
-import { format } from 'date-fns';
+import { formatDate } from '../../utils/dateHelpers';
 import styles from './styles.module.css';
 
 interface ReportMetadataProps {
@@ -23,13 +23,13 @@ export const ReportMetadata: React.FC<ReportMetadataProps> = ({
       <div className={styles.metaItem}>
         <span className={styles.metaLabel}>Report Generated:</span>
         <span className={styles.metaValue}>
-          {reportDate ? format(typeof reportDate === 'string' ? new Date(reportDate) : reportDate, 'MMMM d, yyyy') : 'Loading...'}
+          {reportDate ? formatDate(reportDate) : 'Loading...'}
         </span>
       </div>
       <div className={styles.metaItem}>
         <span className={styles.metaLabel}>Update Number:</span>
         <span className={styles.metaValue}>
-          Update #{updateNumber || 1} of 5
+          {typeof updateNumber === 'number' && updateNumber > 0 ? `Update #${updateNumber}` : 'N/A'}
         </span>
       </div>
       <div className={styles.metaItem}>

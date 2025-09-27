@@ -6,11 +6,8 @@
 export interface IPortfolioVersion {
   id: string;
   created_at: string;
-  week_number: number;
-  year: number;
   period_start: string;
   period_end: string;
-  report_date?: string;
   update_number?: number;
   portfolio_name?: string;
   notes?: string;
@@ -74,7 +71,6 @@ export interface IPortfolioData {
 
 export interface INavigationState {
   currentVersionId: string;
-  currentWeek: number;
   isHistorical: boolean;
   availableVersions: IPortfolioVersion[];
   hasPrevious: boolean;
@@ -108,10 +104,8 @@ export interface IExcelTemplateStructure {
     'Workstream Update': string;
   }[];
   metadata: {
-    'Report Period Start': string;
-    'Report Period End': string;
-    'Week Number': number;
-    'Report Date': string;
+    'Period Start': string;
+    'Period End': string;
     'Update Number': number;
   };
 }

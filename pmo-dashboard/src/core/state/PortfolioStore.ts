@@ -18,7 +18,6 @@ class PortfolioStoreManager {
     currentData: null,
     navigationState: {
       currentVersionId: '',
-      currentWeek: 0,
       isHistorical: false,
       availableVersions: [],
       hasPrevious: false,
@@ -98,7 +97,6 @@ class PortfolioStoreManager {
       currentData: null,
       navigationState: {
         currentVersionId: '',
-        currentWeek: 0,
         isHistorical: false,
         availableVersions: [],
         hasPrevious: false,

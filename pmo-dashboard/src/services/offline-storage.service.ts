@@ -38,12 +38,9 @@ export class OfflineStorageService {
   private setDefaultData(): void {
     const defaultVersion: IPortfolioVersion = {
       id: this.generateId(),
-      portfolio_name: 'Enterprise Projects Portfolio',
-      week_number: this.getCurrentWeekNumber(),
-      year: new Date().getFullYear(),
-      period_start: this.getWeekStart().toISOString(),
-      period_end: this.getWeekEnd().toISOString(),
-      report_date: new Date().toISOString(),
+      portfolio_name: 'Enterprise Projects',
+      period_start: new Date().toISOString().split('T')[0],
+      period_end: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       update_number: 1,
       created_at: new Date().toISOString(),
       created_by: 'System',
@@ -233,12 +230,9 @@ export class OfflineStorageService {
   createNewVersion(baseData?: Partial<IPortfolioVersion>): IPortfolioVersion {
     const newVersion: IPortfolioVersion = {
       id: this.generateId(),
-      portfolio_name: baseData?.portfolio_name || 'Enterprise Projects Portfolio',
-      week_number: baseData?.week_number || this.getCurrentWeekNumber(),
-      year: baseData?.year || new Date().getFullYear(),
-      period_start: baseData?.period_start || this.getWeekStart().toISOString(),
-      period_end: baseData?.period_end || this.getWeekEnd().toISOString(),
-      report_date: baseData?.report_date || new Date().toISOString(),
+      portfolio_name: baseData?.portfolio_name || 'Enterprise Projects',
+      period_start: baseData?.period_start || new Date().toISOString().split('T')[0],
+      period_end: baseData?.period_end || new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       update_number: baseData?.update_number || 1,
       created_at: new Date().toISOString(),
       created_by: baseData?.created_by || 'User',
@@ -294,40 +288,6 @@ export class OfflineStorageService {
     }
   }
 
-  /**
-   * Helper: Get current week number
-   */
-  private getCurrentWeekNumber(): number {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 1);
-    const diff = now.getTime() - start.getTime();
-    const oneWeek = 1000 * 60 * 60 * 24 * 7;
-    return Math.ceil(diff / oneWeek);
-  }
-
-  /**
-   * Helper: Get week start date
-   */
-  private getWeekStart(): Date {
-    const now = new Date();
-    const day = now.getDay();
-    const diff = now.getDate() - day + (day === 0 ? -6 : 1);
-    const start = new Date(now);
-    start.setDate(diff);
-    start.setHours(0, 0, 0, 0);
-    return start;
-  }
-
-  /**
-   * Helper: Get week end date
-   */
-  private getWeekEnd(): Date {
-    const start = this.getWeekStart();
-    const end = new Date(start);
-    end.setDate(start.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
-    return end;
-  }
 }
 
 // Export singleton instance

@@ -6,10 +6,10 @@
 import { supabase, isSupabaseConfigured } from './supabase.client';
 import { IPortfolioData, IPortfolioVersion } from '../core/contracts/IPortfolioData';
 import { portfolioStore } from '../core/state/PortfolioStore';
-import { mockPortfolioData, generateMockVersionHistory } from './mock.data';
+import { mockPortfolioData } from './mock.data';
+import { offlineStorage } from './offline-storage.service';
 
 export class NavigationService {
-  private mockVersions: IPortfolioData[] = generateMockVersionHistory(5);
 
   /**
    * Load specific version
@@ -17,8 +17,17 @@ export class NavigationService {
   async loadVersion(versionId: string): Promise<IPortfolioData> {
     // Use mock data if Supabase not configured
     if (!isSupabaseConfigured()) {
-      const mockVersion = this.mockVersions.find(v => v.version.id === versionId);
-      return mockVersion || mockPortfolioData;
+      // Load from offline storage for consistency with availableVersions
+      const versions = offlineStorage.getVersions();
+      const version = versions.find(v => v.id === versionId) || versions[versions.length - 1];
+      if (!version) return mockPortfolioData;
+      return {
+        version,
+        projectStatuses: offlineStorage.getProjectStatuses(version.id),
+        highlights: offlineStorage.getHighlights(version.id),
+        lowlights: offlineStorage.getLowlights(version.id),
+        milestones: offlineStorage.getMilestones(version.id),
+      };
     }
 
     try {
@@ -91,7 +100,13 @@ export class NavigationService {
    */
   async navigateToLatest(): Promise<IPortfolioData> {
     if (!isSupabaseConfigured()) {
-      return this.mockVersions[0];
+      const versions = offlineStorage.getVersions();
+      const hasUser = versions.some(v => (v.created_by || '').toLowerCase() !== 'system');
+      const filtered = hasUser ? versions.filter(v => (v.created_by || '').toLowerCase() !== 'system') : versions;
+      // Latest is the most recently added (last) among filtered
+      const latest = filtered[filtered.length - 1];
+      if (!latest) return mockPortfolioData;
+      return this.loadVersion(latest.id);
     }
 
     try {
@@ -114,26 +129,30 @@ export class NavigationService {
   }
 
   /**
-   * Get available weeks for navigation
+   * Get available periods for navigation
    */
-  async getAvailableWeeks(): Promise<number[]> {
+  async getAvailablePeriods(): Promise<string[]> {
     if (!isSupabaseConfigured()) {
-      return this.mockVersions.map(v => v.version.week_number);
+      const versions = offlineStorage.getVersions();
+      return versions
+        .slice()
+        .reverse()
+        .map(v => `${v.period_start} - ${v.period_end}`);
     }
 
     try {
       const { data, error } = await supabase!
         .from('portfolio_versions')
-        .select('week_number')
-        .order('week_number', { ascending: false });
+        .select('period_start, period_end')
+        .order('period_start', { ascending: false });
 
       if (error) {
         throw error;
       }
 
-      return Array.from(new Set(data?.map(v => v.week_number) || []));
+      return data?.map(v => `${v.period_start} - ${v.period_end}`) || [];
     } catch (error) {
-      console.error('Error getting available weeks:', error);
+      console.error('Error getting available periods:', error);
       return [];
     }
   }
@@ -150,35 +169,6 @@ export class NavigationService {
     return versions[0].id === state.navigationState.currentVersionId;
   }
 
-  /**
-   * Get version by week number
-   */
-  async getVersionByWeek(weekNumber: number): Promise<IPortfolioVersion | null> {
-    if (!isSupabaseConfigured()) {
-      const mockVersion = this.mockVersions.find(v => v.version.week_number === weekNumber);
-      return mockVersion ? mockVersion.version : null;
-    }
-
-    try {
-      const { data, error } = await supabase!
-        .from('portfolio_versions')
-        .select('*')
-        .eq('week_number', weekNumber)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-
-      if (error) {
-        console.error('Error getting version by week:', error);
-        return null;
-      }
-
-      return data;
-    } catch (error) {
-      console.error('Error getting version by week:', error);
-      return null;
-    }
-  }
 
   /**
    * Preload adjacent versions for smooth navigation

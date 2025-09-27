@@ -6,6 +6,7 @@
 import React, { useEffect } from 'react';
 import styled from 'styled-components';
 import { INavigationProps } from './contracts';
+import { useState } from 'react';
 
 const FloatingNav = styled.div`
   position: fixed;
@@ -159,58 +160,55 @@ const Spinner = styled.div`
 `;
 
 export const Navigation: React.FC<INavigationProps> = ({
-  currentWeek,
   currentPeriod,
   onNavigatePrevious,
   onNavigateNext,
   onNavigateLatest,
+  onSelectVersion,
   canNavigatePrevious,
   canNavigateNext,
   isLatest,
   isLoading = false,
+  versions,
 }) => {
-  // Format date range from period string
+  const [showList, setShowList] = useState(false);
+  // Format date range from period string, preserving years
   const formatDateRange = (period: string): string => {
     try {
-      // Extract dates from the format "September 11 - September 17, 2025"
-      const dateParts = period.match(/(\w+\s+\d+)\s*-\s*(\w+\s+\d+),?\s*(\d{4})?/);
+      // Match formats like:
+      // - "September 11, 2025 - September 17, 2025"
+      // - "Sep 11, 2025 - Sep 17, 2025"
+      // - "September 11 - September 17, 2025" (infer same year)
+      const m = period.match(/(\w+\s+\d+)(?:,\s*(\d{4}))?\s*-\s*(\w+\s+\d+)(?:,\s*(\d{4}))?/);
+      if (m) {
+        const start = m[1];
+        const year1 = m[2];
+        const end = m[3];
+        const year2 = m[4] || year1;
 
-      if (dateParts) {
-        const months: { [key: string]: string } = {
-          'January': 'Jan', 'February': 'Feb', 'March': 'Mar',
-          'April': 'Apr', 'May': 'May', 'June': 'Jun',
-          'July': 'Jul', 'August': 'Aug', 'September': 'Sep',
-          'October': 'Oct', 'November': 'Nov', 'December': 'Dec'
+        const short = (d: string) => {
+          const [month, day] = d.split(' ');
+          const map: Record<string, string> = {
+            January: 'Jan', February: 'Feb', March: 'Mar', April: 'Apr', May: 'May', June: 'Jun',
+            July: 'Jul', August: 'Aug', September: 'Sep', October: 'Oct', November: 'Nov', December: 'Dec'
+          };
+          const mShort = map[month] || month.substring(0, 3);
+          return `${mShort} ${day}`;
         };
 
-        const formatShortDate = (dateStr: string): string => {
-          const parts = dateStr.split(' ');
-          if (parts.length >= 2) {
-            const shortMonth = months[parts[0]] || parts[0].substring(0, 3);
-            return `${shortMonth} ${parts[1]}`;
-          }
-          return dateStr;
-        };
-
-        const startDate = dateParts[1];
-        const endDate = dateParts[2];
-        return `${formatShortDate(startDate)} - ${formatShortDate(endDate)}`;
+        // Always include year on both sides when available
+        if (year2) {
+          const y1 = year1 || year2;
+          return `${short(start)}, ${y1} - ${short(end)}, ${year2}`;
+        }
+        return `${short(start)} - ${short(end)}`;
       }
-    } catch {
-      // Fallback
-    }
+    } catch {}
     return period;
   };
 
-  // Get week indicator text
-  const getWeekIndicator = (): string => {
-    if (isLatest) {
-      return `Week ${currentWeek} (Current)`;
-    } else {
-      // Calculate weeks ago (simplified)
-      return `Week ${currentWeek}`;
-    }
-  };
+  // Get period indicator text
+  const getPeriodIndicator = (): string => (isLatest ? 'Latest Upload' : 'Historical Upload');
 
   // Keyboard navigation
   useEffect(() => {
@@ -246,6 +244,12 @@ export const Navigation: React.FC<INavigationProps> = ({
     return () => document.removeEventListener('keydown', handleKeyPress);
   }, [canNavigatePrevious, canNavigateNext, isLatest, onNavigatePrevious, onNavigateNext, onNavigateLatest]);
 
+  // Filter out system-seeded default version if real uploads exist
+  const hasUserUploads = versions.some(v => (v.created_by || '').toLowerCase() !== 'system');
+  const displayVersions = hasUserUploads
+    ? versions.filter(v => (v.created_by || '').toLowerCase() !== 'system')
+    : versions;
+
   return (
     <FloatingNav id="floatingNav">
       {isLoading && (
@@ -254,14 +258,14 @@ export const Navigation: React.FC<INavigationProps> = ({
         </LoadingOverlay>
       )}
       <NavTitle>Navigation</NavTitle>
-      <WeekIndicator id="navWeekIndicator">{getWeekIndicator()}</WeekIndicator>
+      <WeekIndicator id="navWeekIndicator">{getPeriodIndicator()}</WeekIndicator>
       <DateRange id="navDateRange">{formatDateRange(currentPeriod)}</DateRange>
       <NavControls>
         <NavButton
           id="prevBtn"
           onClick={onNavigatePrevious}
           disabled={!canNavigatePrevious || isLoading}
-          title="Previous Week (Arrow Left)"
+          title="Previous Upload (Arrow Left)"
         >
           <svg viewBox="0 0 24 24" width="20" height="20">
             <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
@@ -272,7 +276,7 @@ export const Navigation: React.FC<INavigationProps> = ({
           id="nextBtn"
           onClick={onNavigateNext}
           disabled={!canNavigateNext || isLoading}
-          title="Next Week (Arrow Right)"
+          title="Next Upload (Arrow Right)"
         >
           <svg viewBox="0 0 24 24" width="20" height="20">
             <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
@@ -282,15 +286,73 @@ export const Navigation: React.FC<INavigationProps> = ({
         <NavButton
           id="latestBtn"
           onClick={onNavigateLatest}
-          $isVisible={!isLatest}
           disabled={isLatest || isLoading}
-          title="Latest Week (Home)"
+          title="Latest Upload (Home)"
         >
           <svg viewBox="0 0 24 24" width="20" height="20">
             <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
           </svg>
           <span className="nav-btn-text">Latest</span>
         </NavButton>
+
+        <div style={{ position: 'relative', width: '100%' }}>
+          <NavButton
+            id="listBtn"
+            onClick={() => setShowList(prev => !prev)}
+            disabled={isLoading}
+            title="Show all uploads"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
+            </svg>
+            <span className="nav-btn-text">All Uploads</span>
+          </NavButton>
+          {showList && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '36px',
+                right: 0,
+                background: '#fff',
+                border: '1px solid #e2e1e6',
+                borderRadius: '8px',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+                zIndex: 20,
+                maxHeight: '320px',
+                overflowY: 'auto',
+                minWidth: '220px',
+              }}
+            >
+              {displayVersions.map(v => {
+                const start = new Date(v.period_start).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const end = new Date(v.period_end).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const created = v.created_at ? new Date(v.created_at).toLocaleString() : '';
+                return (
+                  <button
+                    key={v.id}
+                    onClick={() => { setShowList(false); onSelectVersion(v.id); }}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '10px 12px',
+                      background: 'transparent',
+                      border: 'none',
+                      borderBottom: '1px solid #f0f0f3',
+                      cursor: 'pointer',
+                      fontFamily: 'Open Sans, sans-serif',
+                      fontSize: '12px',
+                    }}
+                    title={`Uploaded: ${created}`}
+                  >
+                    <div style={{ fontWeight: 700, color: '#424046' }}>{start} - {end}</div>
+                    <div style={{ fontSize: '11px', color: '#9e1f63' }}>{created}</div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </NavControls>
     </FloatingNav>
   );
